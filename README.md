@@ -30,7 +30,7 @@ python -m pytest
 
 To use your own photo, copy `.env.example` to `.env`, add your own OpenAI and Sarvam keys and set `SAMPLE_MODE=0`. Both services can charge you. `.env` is ignored by git, so never add a key anywhere else.
 
-The live page is a small browser version of sample mode, in `web/`. It is built from this app's own data and rules. To rebuild and check it yourself (the check needs Node):
+The live page is a small browser version of sample mode, in `web/`. It is built from this app's own data and rules, and every push to `main` that changes the page, the data or the rules updates it. To rebuild and check it yourself (the check needs Node):
 
 ```bash
 python web/build.py

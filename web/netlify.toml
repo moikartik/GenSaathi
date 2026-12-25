@@ -1,4 +1,4 @@
-# Netlify reads this file when the project's base directory is "web".
+# Netlify deploys every push to main from here. The project's base directory is "web".
 [build]
   command = "python build.py && python tests/check_same_as_app.py"
   publish = "site"
