@@ -11,7 +11,7 @@ from gensaathi.sarvam import CLOSING, Sarvam, _pieces, numbers_ok, plain_summary
 from gensaathi.savings import work_out
 
 BY = {b.label: b for b in load_brands(DATA / "brands.csv")}
-LIST = load_catalogue(DATA / "jan_aushadhi_sample.csv")
+LIST = load_catalogue(DATA / "jan_aushadhi.csv")
 LINES = [work_out(BY["Telma 40"], 1, 90, 10, LIST), work_out(BY["Thyronorm 50"], 1, 150, 100, LIST)]
 
 
@@ -35,13 +35,13 @@ def chat(text):
 
 
 def test_explain_uses_good_text_and_adds_the_doctor_warning_itself():
-    c, s = client(chat("Telma 40 costs 270 rupees now. The match costs 36 rupees. You save 234 rupees."))
+    c, s = client(chat("Telma 40 costs 270 rupees now. The match costs 37.14 rupees. You save 232.86 rupees."))
     text, by_model = c.explain(LINES)
     assert by_model and "Do not switch it without your doctor" in text and text.endswith(CLOSING)
     assert "Thyronorm" not in str(s.sent[0][1])
 
 
-@pytest.mark.parametrize("bad", ["Telma 40 saves 999 rupees.", "You save 234 rupees.", "", None])
+@pytest.mark.parametrize("bad", ["Telma 40 saves 999 rupees.", "You save 232.86 rupees.", "", None])
 def test_explain_falls_back_when_the_model_is_wrong(bad):
     c, _ = client(chat(bad))
     assert c.explain(LINES) == (plain_summary(LINES), False)

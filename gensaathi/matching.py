@@ -40,6 +40,7 @@ class Product:
     mrp: Optional[float] = None
     source: str = ""
     as_of: str = ""
+    drug_code: str = ""
 
     @property
     def names(self) -> set[str]:
@@ -68,7 +69,7 @@ def load_catalogue(path: str | Path) -> list[Product]:
     products whose price is still under process as zero."""
     with open(path, newline="", encoding="utf-8") as f:
         return [Product(r["generic_name"], parse_ingredients(r["ingredients"]), r["form"], r["release"],
-                        int(r["pack_size"]), float(r["mrp"]), r["source"], r["as_of"])
+                        int(r["pack_size"]), float(r["mrp"]), r["source"], r["as_of"], r["drug_code"])
                 for r in csv.DictReader(f) if float(r["mrp"]) > 0 and int(r["pack_size"]) > 0]
 
 

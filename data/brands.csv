@@ -1,13 +1,21 @@
 label,ingredients,form,release
-Telma 40,telmisartan 40 mg,tablet,immediate
-Telma AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate
+Amlong 2.5,amlodipine 2.5 mg,tablet,immediate
 Amlong 5,amlodipine 5 mg,tablet,immediate
 Atorva 10,atorvastatin 10 mg,tablet,immediate
-Rosuvas 10,rosuvastatin 10 mg,tablet,immediate
-Glycomet 500,metformin 500 mg,tablet,immediate
+Atorva 20,atorvastatin 20 mg,tablet,immediate
+Atorva 40,atorvastatin 40 mg,tablet,immediate
+Eptoin 100,phenytoin 100 mg,tablet,immediate
 Glycomet 500 SR,metformin 500 mg,tablet,prolonged
+Glycomet 500,metformin 500 mg,tablet,immediate
 Metolar XR 50,metoprolol succinate 50 mg,capsule,prolonged
+Pan 20,pantoprazole 20 mg,tablet,gastro-resistant
 Pan 40,pantoprazole 40 mg,tablet,gastro-resistant
+Rosuvas 10,rosuvastatin 10 mg,tablet,immediate
+Rosuvas 20,rosuvastatin 20 mg,tablet,immediate
+Rosuvas 5,rosuvastatin 5 mg,tablet,immediate
+Telma 20,telmisartan 20 mg,tablet,immediate
+Telma 40,telmisartan 40 mg,tablet,immediate
+Telma 80,telmisartan 80 mg,tablet,immediate
+Telma AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate
 Thyronorm 50,thyroxine 50 mcg,tablet,immediate
 Warf 5,warfarin 5 mg,tablet,immediate
-Eptoin 100,phenytoin 100 mg,tablet,immediate

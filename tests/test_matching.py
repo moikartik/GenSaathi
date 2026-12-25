@@ -1,10 +1,12 @@
+from dataclasses import replace
+
 import pytest
 
 from gensaathi.config import DATA
 from gensaathi.matching import find_generic, load_brands, load_catalogue, parse_ingredients, resolve, suggestions
 
 BRANDS = load_brands(DATA / "brands.csv")
-LIST = load_catalogue(DATA / "jan_aushadhi_sample.csv")
+LIST = load_catalogue(DATA / "jan_aushadhi.csv")
 
 
 def get(name, strength=None):
@@ -22,7 +24,7 @@ def test_exact_names_resolve(name, strength, label):
 
 
 @pytest.mark.parametrize("name, strength", [
-    ("Telma", None), ("Telma 80", "80 mg"), ("Telma 40", "80 mg"), ("Telna 40", "40 mg"), ("Glycomet XR 500", None),
+    ("Telma", None), ("Telma 60", "60 mg"), ("Telma 40", "80 mg"), ("Amlong 25", "2.5 mg"), ("Telna 40", "40 mg"), ("Glycomet XR 500", None),
     ("Thyronorm", "50 mg"), ("Telma AM", None), (None, "40 mg"), ("", ""),
 ])
 def test_anything_else_is_a_question_not_a_guess(name, strength):
@@ -40,11 +42,17 @@ def test_same_salt_different_release_never_match():
 
 
 def test_capsule_does_not_match_tablet():
-    assert find_generic(resolve("Metolar XR 50", None, BRANDS), LIST) is None
+    capsule = replace(resolve("Telma 40", None, BRANDS), form="capsule")
+    assert find_generic(capsule, LIST) is None
 
 
 def test_combination_does_not_match_single():
     assert len(find_generic(resolve("Telma AM", "40/5", BRANDS), LIST).ingredients) == 2
+
+
+def test_every_official_row_has_a_code_and_source():
+    assert len(LIST) == 23 and len({g.drug_code for g in LIST}) == 23
+    assert all(g.source == "janaushadhi.gov.in" and g.as_of for g in LIST)
 
 
 def test_units_and_salts():
@@ -54,5 +62,5 @@ def test_units_and_salts():
 
 def test_zero_price_rows_are_left_out(tmp_path):
     f = tmp_path / "x.csv"
-    f.write_text("generic_name,ingredients,form,release,pack_size,mrp,source,as_of\nA,a 5 mg,tablet,immediate,10,0,x,y\n")
+    f.write_text("generic_name,ingredients,form,release,pack_size,mrp,source,as_of,drug_code\nA,a 5 mg,tablet,immediate,10,0,x,y,1\n")
     assert load_catalogue(f) == []

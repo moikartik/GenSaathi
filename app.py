@@ -18,7 +18,7 @@ st.set_page_config(page_title=APP_NAME, page_icon="💊", layout="centered")
 
 @st.cache_data
 def load():
-    return (load_brands(DATA / "brands.csv"), load_catalogue(DATA / "jan_aushadhi_sample.csv"),
+    return (load_brands(DATA / "brands.csv"), load_catalogue(DATA / "jan_aushadhi.csv"),
             json.loads((DATA / "sample_prescriptions.json").read_text(encoding="utf-8")))
 
 
@@ -36,10 +36,10 @@ with st.sidebar:
                             help="Other languages need the live Sarvam steps.")
     st.caption("This is not medical advice. Ask your doctor or pharmacist before you change any medicine.")
 
-if any(g.source == "SAMPLE" for g in catalogue):
-    st.warning("The generic prices here are made-up sample figures, not Jan Aushadhi's real prices.")
+st.caption("Generic prices are from the Jan Aushadhi price list, read on 25 December 2026. They can change.")
 
 if sample:
+    st.warning("This prescription and the prices paid for the brands are made up.")
     title = st.selectbox("Made-up prescription", [s["title"] for s in samples])
     rows = [SimpleNamespace(**{"other_possible_names": [], **m})
             for m in next(s for s in samples if s["title"] == title)["medicines"]]
@@ -123,7 +123,7 @@ for x in lines:
         if x.status == "saving":
             st.markdown(f"**{x.brand}** → {x.generic.label}")
             st.write(f"₹{rupees(x.now)} now, ₹{rupees(x.later)} as a generic. {x.note}")
-            st.caption(f"Price source: {x.generic.source}, {x.generic.as_of}")
+            st.caption(f"Drug code {x.generic.drug_code}. Price from {x.generic.source}, {x.generic.as_of}.")
         else:
             st.markdown(f"**{x.brand}**")
             (st.error if x.status == "doctor" else st.write)(x.note)

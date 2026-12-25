@@ -45,9 +45,9 @@ The saving uses the price you pay, the pack size and the doses a day, over 30 da
 
 ## Where the data comes from
 
-- **Generic prices are made up.** `data/jan_aushadhi_sample.csv` holds sample figures dated 25 December 2026, and every row is marked `SAMPLE`. They are not Jan Aushadhi's prices. The [official price list](https://janaushadhi.gov.in/product-portfolio/product-mrp-list) did not load when this version was built. Replacing the sample with it is the next step.
-- **Brand ingredients** in `data/brands.csv` were typed in by hand for 12 common brands. Check them against the pack before relying on them.
-- **Prescriptions and the prices paid** in `data/sample_prescriptions.json` are made up. No real patient data is in this repository.
+- **Generic prices** in `data/jan_aushadhi.csv` are 23 rows copied from the [official Jan Aushadhi price list](https://janaushadhi.gov.in/product-portfolio/product-mrp-list) on 25 December 2026, with their drug codes. Products listed there at zero are left out, because their price is still under process. Prices can change.
+- **Brand ingredients** in `data/brands.csv` were typed in by hand for 20 common brands. Check them against the pack before relying on them.
+- **Prescriptions and the prices paid** in `data/sample_prescriptions.json` are made up, so the saving shown in sample mode is only an example. No real patient data is in this repository.
 
 ## What has and has not been tested
 
@@ -57,7 +57,7 @@ The automated tests cover matching, safety rules, savings, the screens in sample
 
 ## Known limits
 
-- It knows only 12 brands and 10 sample generics.
+- It knows only 20 brands and 23 of the generics on the official list.
 - Handwriting is experimental. Printed prescriptions and bills are the target.
 - The list of doctor-only medicines is short and not complete.
 - It does not check allergies, interactions or whether a medicine is in stock.
