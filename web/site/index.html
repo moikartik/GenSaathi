@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenSaathi: your generic medicine companion</title>
+<meta name="description" content="See what monthly medicines would cost as Jan Aushadhi generics. A demo with made-up prescriptions.">
+<meta property="og:title" content="GenSaathi: your generic medicine companion">
+<meta property="og:description" content="See what monthly medicines would cost as Jan Aushadhi generics. A demo with made-up prescriptions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gensaathi.netlify.app/">
+<meta name="theme-color" content="#1b3a8a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek-latin-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>GenSaathi</h1>
+    <p class="tagline">Your generic medicine companion</p>
+    <p class="lead">See what your monthly medicines would cost as Jan Aushadhi generics.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="notice"><strong>Sample mode.</strong> The prescriptions and the prices paid for the brands are made up. This is not medical advice. Ask your doctor or pharmacist before you change any medicine.</p>
+
+  <noscript><p class="notice">This page needs JavaScript to work out the saving. Please turn it on and reload.</p></noscript>
+
+  <fieldset class="picker">
+    <legend>Pick a made-up prescription</legend>
+    <div id="samples"></div>
+  </fieldset>
+
+  <div class="columns">
+    <section class="saving" aria-labelledby="saving-title">
+      <h2 id="saving-title">Your monthly saving</h2>
+      <div id="saving" aria-live="polite"></div>
+    </section>
+
+    <section class="medicines" aria-labelledby="medicines-title">
+      <h2 id="medicines-title">Check each medicine</h2>
+      <p class="hint">Change the dose, price or pack size and the saving updates.</p>
+      <div id="medicines"></div>
+    </section>
+
+    <section class="words" aria-labelledby="words-title" id="words-section">
+      <h2 id="words-title">In simple words</h2>
+      <div id="words"></div>
+    </section>
+  </div>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">What this page does and does not do</h2>
+    <p>It matches a brand only to a generic with the same ingredients, strength, form and release type. Medicines such as thyroxine and warfarin always go to the doctor and stay out of the saving.</p>
+    <p>The full app also has steps to read a photo with OpenAI, and to check, explain, translate and speak the result with Sarvam. Those steps need private keys, so none of them runs on this page, and it sends nothing you type anywhere.</p>
+    <p>Generic prices are from the <a href="https://janaushadhi.gov.in/product-portfolio/product-mrp-list">Jan Aushadhi price list</a>, read on 25 December 2026. They can change.</p>
+    <p><a href="https://github.com/moikartik/GenSaathi">See the code and what has been tested</a></p>
+  </section>
+</main>
+</body>
+</html>

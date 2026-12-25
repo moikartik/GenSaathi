@@ -6,6 +6,8 @@ It is built for families in India who buy the same medicines every month, especi
 
 > **This is not medical advice.** Show the result to your doctor or pharmacist before you change any medicine.
 
+**Try it live in sample mode:** [gensaathi.netlify.app](https://gensaathi.netlify.app/)
+
 ## Try it in two minutes
 
 You need Python 3.10 or newer. Sample mode is on by default, so no keys are needed.
@@ -27,6 +29,13 @@ python -m pytest
 ```
 
 To use your own photo, copy `.env.example` to `.env`, add your own OpenAI and Sarvam keys and set `SAMPLE_MODE=0`. Both services can charge you. `.env` is ignored by git, so never add a key anywhere else.
+
+The live page is a small browser version of sample mode, in `web/`. It is built from this app's own data and rules. To rebuild and check it yourself (the check needs Node):
+
+```bash
+python web/build.py
+python web/tests/check_same_as_app.py
+```
 
 ## How it works
 

@@ -1,0 +1,6 @@
+# Netlify reads this file when the project's base directory is "web".
+[build]
+  command = "python build.py && python tests/check_same_as_app.py"
+  publish = "site"
+  # Skips the build only when neither the page nor the rules and prices behind it changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi"
