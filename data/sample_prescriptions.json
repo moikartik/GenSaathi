@@ -1,0 +1,18 @@
+[
+  {
+    "title": "Blood pressure, diabetes and cholesterol",
+    "medicines": [
+      {"name_as_written": "Telma 40", "strength": "40 mg", "form": "tablet", "how_often": "1-0-0", "legibility": "clear", "paid": 90, "pack_size": 10},
+      {"name_as_written": "Glycomet 500 SR", "strength": "500 mg", "form": "tablet", "how_often": "1-0-1", "legibility": "clear", "paid": 40, "pack_size": 10},
+      {"name_as_written": "Atorva 10", "strength": "10 mg", "form": "tablet", "how_often": "0-0-1", "legibility": "clear", "paid": 70, "pack_size": 10}
+    ]
+  },
+  {
+    "title": "Thyroid, acidity and one unclear name",
+    "medicines": [
+      {"name_as_written": "Thyronorm 50", "strength": "50 mcg", "form": "tablet", "how_often": "1-0-0", "legibility": "clear", "paid": 150, "pack_size": 100},
+      {"name_as_written": "Pan 40", "strength": "40 mg", "form": "tablet", "how_often": "1-0-0", "legibility": "clear", "paid": 100, "pack_size": 10},
+      {"name_as_written": "Amlonq 5", "other_possible_names": ["Amlong 5"], "strength": "5 mg", "form": "tablet", "how_often": "once a day", "legibility": "unsure", "paid": 30, "pack_size": 10}
+    ]
+  }
+]
