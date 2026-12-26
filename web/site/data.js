@@ -4,6 +4,19 @@ export default {
  "tagline": "Your generic medicine companion",
  "days": 30,
  "closing": "Please show this to your doctor or pharmacist before you change any medicine.",
+ "languages": {
+  "English": "en-IN",
+  "Hindi": "hi-IN",
+  "Bengali": "bn-IN",
+  "Gujarati": "gu-IN",
+  "Kannada": "kn-IN",
+  "Malayalam": "ml-IN",
+  "Marathi": "mr-IN",
+  "Odia": "od-IN",
+  "Punjabi": "pa-IN",
+  "Tamil": "ta-IN",
+  "Telugu": "te-IN"
+ },
  "brands": [
   {
    "label": "Amlong 2.5",

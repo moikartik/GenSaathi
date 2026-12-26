@@ -16,7 +16,7 @@ from gensaathi.config import APP_NAME, TAGLINE  # noqa: E402
 from gensaathi.matching import find_generic, load_brands, load_catalogue, resolve, suggestions  # noqa: E402
 from gensaathi.safety import doctor_reason  # noqa: E402
 from gensaathi.savings import DAYS, doses_per_day  # noqa: E402
-from gensaathi.sarvam import CLOSING  # noqa: E402
+from gensaathi.sarvam import CLOSING, LANGUAGES  # noqa: E402
 
 brands = load_brands(app / "data/brands.csv")
 catalogue = load_catalogue(app / "data/jan_aushadhi.csv")
@@ -42,7 +42,7 @@ def row(m):
             "per_day": doses_per_day(m["how_often"]), "paid": m.get("paid"), "pack_size": m.get("pack_size")}
 
 
-data = {"app": APP_NAME, "tagline": TAGLINE, "days": DAYS, "closing": CLOSING,
+data = {"app": APP_NAME, "tagline": TAGLINE, "days": DAYS, "closing": CLOSING, "languages": LANGUAGES,
         "brands": [product(b) for b in brands],
         "samples": [{"title": s["title"], "medicines": [row(m) for m in s["medicines"]]} for s in samples]}
 out = Path(__file__).resolve().parent / "site/data.js"

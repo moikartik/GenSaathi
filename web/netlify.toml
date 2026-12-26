@@ -1,6 +1,11 @@
 # Netlify deploys every push to main from here. The project's base directory is "web".
 [build]
-  command = "python build.py && python tests/check_same_as_app.py"
+  command = "python build.py && python tests/check_same_as_app.py && node --test tests/*.test.mjs"
   publish = "site"
   # Skips the build only when neither the page nor the rules and prices behind it changed.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi"
+  # A deploy started by hand has no new commit, so it always builds. That picks up a new key.
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi"
+
+# read-aloud.mjs is the only code that runs on a server. It holds the Sarvam key.
+[functions]
+  directory = "netlify/functions"

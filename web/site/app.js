@@ -63,6 +63,54 @@ function showResult(card, x) {
   }
 }
 
+// Reading the saving aloud. The key and the wording are on the server, in netlify/functions/read-aloud.mjs.
+const VOICE_PROBLEMS = {
+  no_key: "The voice isn’t set up yet, so nothing can be read aloud. The rest of the page works as usual.",
+  key_refused: "Sarvam did not accept this site’s key, so nothing can be read aloud right now.",
+  no_credits: "This site’s Sarvam credits have run out, so nothing can be read aloud right now.",
+  number_changed: "The translation changed the amount, so it is not read out. Try English.",
+  busy: "The voice is busy. Try again in a minute.",
+};
+let voiceRequest = null, voiceClip = null;
+
+function clearVoice() {
+  voiceRequest?.abort();
+  voiceRequest = null;
+  $("voice-result").replaceChildren();
+  $("voice-button").disabled = false;
+  if (voiceClip) URL.revokeObjectURL(voiceClip);
+  voiceClip = null;
+}
+
+async function readAloud() {
+  clearVoice();
+  const box = $("voice-result"), mine = voiceRequest = new AbortController();
+  $("voice-button").disabled = true;
+  box.replaceChildren(el("p", { className: "hint", textContent: "Sarvam is making the audio…" }));
+  const query = new URLSearchParams({ in: $("voice-language").value });
+  for (const s of state[current]) {
+    if (s.pick !== NOT_LISTED) query.append("m", [s.pick, s.perDay, s.paid, s.size].map(String).join("|"));
+  }
+  try {
+    const r = await fetch(`/api/read-aloud?${query}`, { signal: mine.signal });
+    const out = await r.json().catch(() => ({ problem: r.status === 429 ? "busy" : "failed" }));
+    if (voiceRequest !== mine) return;
+    if (!out.audio) {
+      box.replaceChildren(el("p", { className: "voice-problem", textContent: VOICE_PROBLEMS[out.problem] ?? "The audio could not be made. Try again in a minute." }));
+      return;
+    }
+    voiceClip = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
+    const player = el("audio", { controls: true, src: voiceClip });
+    box.replaceChildren(el("p", { lang: out.language === "od-IN" ? "or-IN" : out.language, className: "spoken", textContent: out.text }), player,
+      el("p", { className: "hint", textContent: `Voice by Sarvam Bulbul.${out.language === "en-IN" ? "" : " Translation by Sarvam Mayura."}` }));
+    player.play().catch(() => {});  // some phones wait for a tap on the player
+  } catch (e) {
+    if (voiceRequest === mine) box.replaceChildren(el("p", { className: "voice-problem", textContent: "The audio could not be made. Check your connection and try again." }));
+  } finally {
+    if (voiceRequest === mine) $("voice-button").disabled = false;
+  }
+}
+
 function showSaving(waiting, firstWaiting, lines) {
   const box = $("saving");
   if (waiting) {
@@ -87,6 +135,7 @@ function showSaving(waiting, firstWaiting, lines) {
 }
 
 function update() {
+  clearVoice();
   const settings = state[current];
   let waiting = 0, firstWaiting = -1;
   const lines = [], shown = [];
@@ -110,6 +159,7 @@ function update() {
   if (!waiting) lines.forEach((x, i) => showResult(shown[i], x));
   showSaving(waiting, firstWaiting, lines);
   $("words-section").hidden = waiting > 0;
+  $("voice").hidden = waiting > 0 || !totals(lines).counted;
   $("words").replaceChildren(...(waiting ? [] : plainSummary(lines, data.closing).map((t) => el("p", { textContent: t }))));
 }
 
@@ -119,6 +169,11 @@ function open(index) {
   $("medicines").replaceChildren(...cards.map((c) => c.card));
   update();
 }
+
+$("voice-language").append(...Object.keys(data.languages).map((n) => el("option", { value: n, textContent: n })));
+$("voice-language").value = "Hindi";
+$("voice-language").addEventListener("change", clearVoice);
+$("voice-button").addEventListener("click", readAloud);
 
 $("samples").append(...data.samples.map((s, i) => {
   const input = el("input", { type: "radio", name: "sample", value: i, checked: i === 0 });
