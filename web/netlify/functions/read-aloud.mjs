@@ -1,4 +1,7 @@
-// Reads the monthly saving aloud: Sarvam Mayura translates it, Sarvam Bulbul speaks it.
+// Reads the monthly saving aloud: Sarvam Mayura translates it, then a Sarvam text-to-speech model speaks it.
+//
+// SARVAM_TTS_MODEL and SARVAM_TTS_SPEAKER choose the model and voice. Without them, or when Sarvam
+// can't use them, Bulbul v3 speaks, and the reply says which one did.
 //
 // The key stays here on the server, in the SARVAM_API_KEY environment variable. A visitor can only
 // send medicine names from the list, numbers and a language. The sentence is always built here, so
@@ -8,6 +11,7 @@ import { rupees, totals, workOut } from "../../site/core.js";
 
 const API = "https://api.sarvam.ai";
 const MOST_MEDICINES = 6;
+const BACKUP = { model: "bulbul:v3", speaker: "shubh" };
 const brands = new Map(data.brands.map((b) => [b.label, b]));
 
 const reply = (status, body, headers = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -40,16 +44,34 @@ class SarvamProblem extends Error {
   constructor(status) { super(`Sarvam answered ${status}`); this.status = status; }
 }
 
-async function sarvam(path, body, key) {
+async function sarvam(path, body, key, seconds) {
   for (let attempt = 0; ; attempt++) {
     const r = await fetch(API + path, {
-      method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
+      method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(seconds * 1000),
       headers: { "Content-Type": "application/json", "api-subscription-key": key },
     });
     if (r.ok) return r.json();
     if (![429, 502, 503].includes(r.status) || attempt) throw new SarvamProblem(r.status);
     await new Promise((done) => setTimeout(done, 1000));
   }
+}
+
+// Netlify stops a function after 60 seconds, so the three waits together stay under that.
+async function speak(text, language, key) {
+  const say = async (voice, seconds) => (await sarvam("/text-to-speech", {
+    text, language_code: language, ...voice, pace: 0.9, output_audio_codec: "wav",
+  }, key, seconds)).audios[0];
+  const setting = (name) => (Netlify.env.get(name) ?? "").trim();
+  const chosen = { model: setting("SARVAM_TTS_MODEL"), speaker: setting("SARVAM_TTS_SPEAKER") };
+  if (chosen.model && chosen.speaker) {
+    try {
+      return { audio: await say(chosen, 38), voice: "latest" };
+    } catch (e) {
+      if ([402, 403].includes(e.status)) throw e;  // the backup would be refused too
+      console.error("read-aloud: chosen voice failed:", e.name, e.status ?? "");
+    }
+  }
+  return { audio: await say(BACKUP, 10), voice: "bulbul-v3", backup: Boolean(chosen.model) };
 }
 
 export default async (request) => {
@@ -68,17 +90,16 @@ export default async (request) => {
       const out = await sarvam("/translate", {
         input: text, source_language_code: "en-IN", target_language_code: language,
         model: "mayura:v1", mode: "modern-colloquial", numerals_format: "international",
-      }, key);
+      }, key, 8);
       text = out.translated_text;
       const said = numbersIn(text);
       if (!said.length || said.some((n) => n !== Number(saving))) return problem(502, "number_changed");
     }
-    const out = await sarvam("/text-to-speech", {
-      text, language_code: language, model: "bulbul:v3", speaker: "shubh", pace: 0.9, output_audio_codec: "wav",
-    }, key);
+    const { audio, voice, backup } = await speak(text, language, key);
     // The same saving in the same language is kept for a day, so it is not paid for twice.
-    return reply(200, { text, language, audio: out.audios[0] }, {
-      "Netlify-CDN-Cache-Control": "public, durable, max-age=86400", "Netlify-Vary": "query",
+    // Speech from the backup is kept for a minute only, so the chosen voice gets another try.
+    return reply(200, { text, language, voice, audio }, {
+      "Netlify-CDN-Cache-Control": `public, durable, max-age=${backup ? 60 : 86400}`, "Netlify-Vary": "query",
     });
   } catch (e) {
     console.error("read-aloud:", e.name, e.status ?? "");  // never the key or the message

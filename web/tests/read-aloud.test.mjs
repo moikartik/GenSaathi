@@ -4,12 +4,12 @@ import { beforeEach, test } from "node:test";
 import handler from "../netlify/functions/read-aloud.mjs";
 
 const SAMPLE = ["Telma 40|1|90|10", "Glycomet 500 SR|2|40|10", "Atorva 10|1|70|10"];
-let key, sent, replies;
+let key, voice, sent, replies;
 
 beforeEach(() => {
-  key = "test-key"; sent = [];
+  key = "test-key"; voice = {}; sent = [];
   replies = [[200, { translated_text: "आप महीने के 590.88 रुपये बचा सकते हैं।" }], [200, { audios: ["UklGRg=="] }]];
-  globalThis.Netlify = { env: { get: () => key } };
+  globalThis.Netlify = { env: { get: (name) => (name === "SARVAM_API_KEY" ? key : voice[name]) } };
   globalThis.fetch = async (url, options) => {
     sent.push([new URL(url).pathname, JSON.parse(options.body), options.headers]);
     const [status, body] = replies.shift();
@@ -32,6 +32,8 @@ test("works out the saving, translates it and speaks it", async () => {
   assert.deepEqual(sent.map((s) => s[0]), ["/translate", "/text-to-speech"]);
   assert.match(sent[0][1].input, /^You could save 590\.88 rupees a month\. Please show this/);
   assert.equal(sent[1][1].language_code, "hi-IN");
+  assert.equal(sent[1][1].model, "bulbul:v3");
+  assert.equal(body.voice, "bulbul-v3");
   assert.equal(sent[1][2]["api-subscription-key"], "test-key");
   assert.ok(headers.get("Netlify-CDN-Cache-Control"));
 });
@@ -83,4 +85,31 @@ test("tries once more when Sarvam is busy", async () => {
   replies.unshift([503, {}]);
   assert.equal((await ask())[0], 200);
   assert.equal(sent.length, 3);
+});
+
+test("uses the model and voice set in Netlify, and never names them in the reply", async () => {
+  voice = { SARVAM_TTS_MODEL: "some-model", SARVAM_TTS_SPEAKER: "some-voice" };
+  const [status, body, headers] = await ask();
+  assert.equal(status, 200);
+  assert.deepEqual([sent[1][1].model, sent[1][1].speaker], ["some-model", "some-voice"]);
+  assert.equal(body.voice, "latest");
+  assert.doesNotMatch(JSON.stringify(body), /some-/);
+  assert.match(headers.get("Netlify-CDN-Cache-Control"), /max-age=86400/);
+});
+
+test("falls back to Bulbul v3 when the chosen model can't be used, and says so", async () => {
+  voice = { SARVAM_TTS_MODEL: "some-model", SARVAM_TTS_SPEAKER: "some-voice" };
+  replies.splice(1, 0, [422, {}]);
+  const [status, body, headers] = await ask();
+  assert.equal(status, 200);
+  assert.equal(sent[2][1].model, "bulbul:v3");
+  assert.equal(body.voice, "bulbul-v3");
+  assert.match(headers.get("Netlify-CDN-Cache-Control"), /max-age=60$/);
+});
+
+test("a refused key is not tried again on the backup", async () => {
+  voice = { SARVAM_TTS_MODEL: "some-model", SARVAM_TTS_SPEAKER: "some-voice" };
+  replies = [replies[0], [403, {}]];
+  assert.equal((await ask())[1].problem, "key_refused");
+  assert.equal(sent.length, 2);
 });

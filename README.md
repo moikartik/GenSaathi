@@ -30,7 +30,7 @@ python -m pytest
 
 To use your own photo, copy `.env.example` to `.env`, add your own OpenAI and Sarvam keys and set `SAMPLE_MODE=0`. Both services can charge you. `.env` is ignored by git, so never put a key in the code.
 
-The live page is a small browser version of sample mode, in `web/`. Its **Read my saving aloud** button uses a small server function, `web/netlify/functions/read-aloud.mjs`, that has Sarvam Mayura translate the saving and Sarvam Bulbul speak it. The key is kept in Netlify as `SARVAM_API_KEY` and never reaches the browser. The function writes the sentence itself and accepts only listed medicines, numbers and a language. The page is built from this app's own data and rules, and every push to `main` that changes the page, the data or the rules updates it. To rebuild and check it yourself (the check needs Node):
+The live page is a small browser version of sample mode, in `web/`. Its **Read my saving aloud** button uses a small server function, `web/netlify/functions/read-aloud.mjs`, that has Sarvam Mayura translate the saving and Sarvam's latest TTS model speak it, with Bulbul v3 as the backup. The key is kept in Netlify as `SARVAM_API_KEY` and never reaches the browser. `SARVAM_TTS_MODEL` and `SARVAM_TTS_SPEAKER`, set in Netlify too, choose the model and voice. The function writes the sentence itself and accepts only listed medicines, numbers and a language. The page is built from this app's own data and rules, and every push to `main` that changes the page, the data or the rules updates it. To rebuild and check it yourself (the check needs Node):
 
 ```bash
 python web/build.py

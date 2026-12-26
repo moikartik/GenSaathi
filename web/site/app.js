@@ -86,7 +86,7 @@ async function readAloud() {
   clearVoice();
   const box = $("voice-result"), mine = voiceRequest = new AbortController();
   $("voice-button").disabled = true;
-  box.replaceChildren(el("p", { className: "hint", textContent: "Sarvam is making the audio…" }));
+  box.replaceChildren(el("p", { className: "hint", textContent: "Sarvam is making the audio. This can take up to a minute…" }));
   const query = new URLSearchParams({ in: $("voice-language").value });
   for (const s of state[current]) {
     if (s.pick !== NOT_LISTED) query.append("m", [s.pick, s.perDay, s.paid, s.size].map(String).join("|"));
@@ -102,7 +102,7 @@ async function readAloud() {
     voiceClip = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
     const player = el("audio", { controls: true, src: voiceClip });
     box.replaceChildren(el("p", { lang: out.language === "od-IN" ? "or-IN" : out.language, className: "spoken", textContent: out.text }), player,
-      el("p", { className: "hint", textContent: `Voice by Sarvam Bulbul.${out.language === "en-IN" ? "" : " Translation by Sarvam Mayura."}` }));
+      el("p", { className: "hint", textContent: `Voice by ${out.voice === "latest" ? "Sarvam’s latest TTS model" : "Sarvam Bulbul v3"}.${out.language === "en-IN" ? "" : " Translation by Sarvam Mayura."}` }));
     player.play().catch(() => {});  // some phones wait for a tap on the player
   } catch (e) {
     if (voiceRequest === mine) box.replaceChildren(el("p", { className: "voice-problem", textContent: "The audio could not be made. Check your connection and try again." }));
