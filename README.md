@@ -63,7 +63,9 @@ The saving uses the price you pay, the pack size and the doses a day, over 30 da
 
 The automated tests cover matching, safety rules, savings, the screens in sample mode, and the OpenAI and Sarvam steps with made-up replies.
 
-**Not run live yet:** the OpenAI photo reading and all four Sarvam steps. They follow the published API documentation, but no real call has been made. No accuracy on real prescriptions is claimed.
+**Run live:** the Hindi translation and the speech on the live page, first on 26 December 2026.
+
+**Not run live yet:** the OpenAI photo reading and the Sarvam steps in the full app. They follow the published API documentation, but no real call has been made from it. No accuracy on real prescriptions is claimed.
 
 ## Known limits
 
