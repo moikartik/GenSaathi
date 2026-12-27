@@ -21,7 +21,7 @@ beforeEach(() => {
       "/translate": () => ({ translated_text: translated(body.input) }),
     }[path]());
   };
-  console.error = () => {};
+  console.error = console.warn = () => {};
 });
 
 async function ask(language = "English", medicines = SAMPLE, extra = {}) {

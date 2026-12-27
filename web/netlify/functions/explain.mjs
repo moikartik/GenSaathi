@@ -41,10 +41,13 @@ async function sameMedicine(line, key, until) {
 
 const amounts = (x) => (x.status === "saving" ? [x.now, x.later].map((n) => Number(rupees(n))) : []);
 
-// True when the sentence names the medicine, says each amount and has no number that is not in its fact.
-export function keepsTheFact(sentence, fact, name, needed) {
+// Why a sentence can't be used, or "" when it names the medicine, says each amount and has no number
+// that is not in its fact.
+export function lost(sentence, fact, name, needed) {
   const known = new Set(numbersIn(fact)), said = numbersIn(sentence);
-  return sentence.toLowerCase().includes(name.toLowerCase()) && needed.every((n) => said.includes(n)) && said.every((n) => known.has(n));
+  if (!sentence.toLowerCase().includes(name.toLowerCase())) return "name";
+  if (!needed.every((n) => said.includes(n))) return "amount";
+  return said.every((n) => known.has(n)) ? "" : "new number";
 }
 
 async function askTheModel(facts, key, until) {
@@ -73,7 +76,11 @@ async function explain(lines, key, until) {
   let written = 0;
   const pick = (sentence, fact, name, needed, own) => {
     const text = typeof sentence === "string" ? sentence.trim() : "";
-    if (!text || !keepsTheFact(text, fact, name, needed)) return own;
+    const why = text ? lost(text, fact, name, needed) : "empty";
+    if (why) {
+      console.warn("explain: a sentence was not used:", why);
+      return own;
+    }
     written++;
     return text;
   };
