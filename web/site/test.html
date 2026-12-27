@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GenSaathi: photo reading test</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="test.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1>Photo reading test</h1>
+  <p class="notice">This sends the ten made-up pages from the repository to the photo reader, one every 25 seconds. No real prescription is used.</p>
+  <button type="button" class="main" id="run">Run the test</button>
+  <p class="waiting" id="progress" aria-live="polite"></p>
+  <h2>Readings</h2>
+  <p class="hint">Save this as a file and score it with <strong>python accuracy/score.py --readings</strong> and the file’s name.</p>
+  <pre id="readings"></pre>
+</main>
+</body>
+</html>

@@ -4,7 +4,7 @@
   publish = "site"
   # Skips the build only when neither the page nor the rules and prices behind it changed.
   # A deploy started by hand has no new commit, so it always builds. That picks up a new key.
-  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi"
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi ../accuracy/photos"
 
 # The only code that runs on a server. The keys stay there.
 [functions]

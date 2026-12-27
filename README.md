@@ -37,7 +37,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-To use your own photo, copy `.env.example` to `.env`, add your own OpenAI and Sarvam keys and set `SAMPLE_MODE=0`. Both services can charge you. `.env` is ignored by git, so never put a key in the code.
+To use your own photo, copy `.env.example` to `.env`, add your own Gemini and Sarvam keys and set `SAMPLE_MODE=0`. Both services can charge you. `.env` is ignored by git, so never put a key in the code.
 
 ## The live page's code
 
@@ -47,11 +47,22 @@ The page is in `web/site` and is built from this app's own data and rules, so bo
 | --- | --- |
 | `/api/sarvam?do=explain` | Prism, Sarvam-105B and Mayura, in `explain.mjs` |
 | `/api/sarvam?do=read-aloud` | Mayura and the voice, in `read-aloud.mjs`. Bulbul v3 is the backup. |
-| `/api/read-photo` | Reads a photo with OpenAI. The page offers it only when an OpenAI key is set. |
+| `/api/read-photo` | Reads a photo with Google Gemini. The page offers it only when the settings below allow it. |
 
 A visitor can send only listed medicines, numbers and a language, never their own words. Each visitor has a limit a minute, and a finished answer is kept for up to a day so that it isn't paid for twice.
 
-The keys are settings in Netlify and never reach the browser: `SARVAM_API_KEY`, and `OPENAI_API_KEY` for photos. `SARVAM_TTS_MODEL` and `SARVAM_TTS_SPEAKER` choose the voice. After changing a setting, deploy again.
+The keys are settings in Netlify and never reach the browser: `SARVAM_API_KEY`, and `GEMINI_API_KEY` for photos. `SARVAM_TTS_MODEL` and `SARVAM_TTS_SPEAKER` choose the voice. After changing a setting, deploy again.
+
+### Photos and Google's terms
+
+[Google's terms](https://ai.google.dev/gemini-api/terms), read on 27 December 2026, treat free and paid use of Gemini differently. On the free tier Google may use what is sent to improve its products, people may review it, and personal or sensitive information must not be sent. Once the key's project has billing on, Google does not use it that way, and keeps a log for a limited time to check for misuse.
+
+A real prescription is personal, so there are two steps:
+
+- **`GEMINI_API_KEY` alone:** the server reads only the ten made-up test pages in this repository, and the page does not offer photos.
+- **`GEMINI_PAID_TIER` set to `yes` as well:** the page offers photos to visitors. Set it only when billing is on for that key's project.
+
+The terms also limit the service to people aged 18 or over, and rule out using it to give medical advice. Here it only copies what is printed. Plain code does the matching.
 
 To rebuild and check it yourself (the checks need Node):
 
@@ -65,7 +76,7 @@ node --test web/tests/*.test.mjs
 
 | Step | Who does it | What happens |
 | --- | --- | --- |
-| Read | OpenAI | Copies the medicine names, strengths and doses from the photo. It is told never to guess. |
+| Read | Google Gemini | Copies the medicine names, strengths and doses from the photo. It is told never to guess. |
 | Confirm | You | Any unclear, unknown or incomplete name becomes a question for you. |
 | Match | Plain code | Finds a generic with the same ingredients, strength, form and release type. |
 | Safety | Plain code | Medicines such as thyroxine and warfarin always go to the doctor and stay out of the saving. |
@@ -85,19 +96,21 @@ The saving uses the price you pay, the pack size and the doses a day, over 30 da
 
 ## What has and has not been tested
 
-The automated tests cover matching, safety rules, savings, the screens in sample mode, and the OpenAI and Sarvam steps with made-up replies. Another check compares the live page with the Python app on about 20,000 made-up cases and 20,000 written names.
+The automated tests cover matching, safety rules, savings, the screens in sample mode, and the Gemini and Sarvam steps with made-up replies. Another check compares the live page with the Python app on about 20,000 made-up cases and 20,000 written names.
 
 **Run live on the page:** Prism, Sarvam-105B, Mayura and the voice, on 26 and 27 December 2026. These were single runs to see that each step works, not a measure of quality.
 
-**Not run live yet:** reading a photo with OpenAI, and the Sarvam steps in the full app.
+**Not run live yet:** reading a photo with Gemini, and the Sarvam steps in the full app.
 
 ### Photo accuracy
 
-There is no result yet. `accuracy/` has ten made-up printed pages with their right answers: clean print, a bill, look-alike release types, a combination, a tilted dim photo, names the app doesn't know, a missing strength, a smudge, and a note that tries to give the reader orders. Once the site has an OpenAI key, this scores them and writes `accuracy/results.md`:
+There is no result yet. `accuracy/` has ten made-up printed pages with their right answers: clean print, a bill, look-alike release types, a combination, a tilted dim photo, names the app doesn't know, a missing strength, a smudge, and a note that tries to give the reader orders. Once the site has a Gemini key, this scores them and writes `accuracy/results.md`:
 
 ```bash
 python accuracy/score.py --site https://gensaathi.netlify.app
 ```
+
+[The test page](https://gensaathi.netlify.app/test.html) does the reading in a browser instead. Save what it shows and score it with `--readings`.
 
 The number that matters most is a wrong name that the app did not ask about. It should be zero.
 
@@ -107,7 +120,7 @@ The number that matters most is a wrong name that the app did not ask about. It 
 - Handwriting is experimental. Printed prescriptions and bills are the target.
 - The list of doctor-only medicines is short and not complete.
 - It does not check allergies, interactions or whether a medicine is in stock.
-- A photo is sent to OpenAI, and the medicine details to Sarvam. Cover personal details first. The site host keeps a request log for a while.
+- A photo is sent to Google Gemini, and the medicine details to Sarvam. Cover personal details first. The site host keeps a request log for a while.
 
 ## Background
 

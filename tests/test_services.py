@@ -1,4 +1,4 @@
-"""Made-up replies only. Nothing here calls OpenAI or Sarvam."""
+"""Made-up replies only. Nothing here calls Gemini or Sarvam."""
 import base64
 from types import SimpleNamespace as NS
 
@@ -7,6 +7,7 @@ import pytest
 from gensaathi.config import DATA
 from gensaathi.matching import load_brands, load_catalogue
 from gensaathi.reader import Medicine, Prescription, read_prescription
+from gensaathi.reader_rules import SCHEMA
 from gensaathi.sarvam import CLOSING, Sarvam, _pieces, numbers_ok, plain_summary
 from gensaathi.savings import work_out
 
@@ -83,22 +84,28 @@ def test_pieces_and_numbers():
     assert numbers_ok("१२ rupees", "12") and not numbers_ok("13", "12")
 
 
-class Fake:
-    def __init__(self, out):
-        self.out, self.responses = out, self
-
-    def parse(self, **k):
-        self.sent = k
-        return NS(output_parsed=self.out)
-
-
-def test_reader():
+def test_reader(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.delenv("GEMINI_READER_MODEL", raising=False)
     out = Prescription(is_prescription_or_bill=True, medicines=[Medicine(
         name_as_written="Telma 40", other_possible_names=[], strength="40 mg", form="tablet",
         how_often="1-0-0", legibility="clear")])
-    f = Fake(out)
-    assert read_prescription(b"x", "image/png", client=f) == out and f.sent["store"] is False
+
+    def answer(text, status="completed"):
+        return 200, {"status": status, "steps": [{"type": "thought"}, {"type": "model_output", "content": [{"type": "text", "text": text}]}]}
+
+    s = Session(answer(out.model_dump_json()))
+    assert read_prescription(b"x", "image/png", session=s) == out
+    url, body, headers = s.sent[0]
+    assert url.endswith("/v1beta/interactions") and headers["x-goog-api-key"] == "test-key"
+    assert body["store"] is False and body["model"] == "gemini-3.8-flash" and body["input"][0]["data"] == "eA=="
+    assert set(Medicine.model_fields) == set(SCHEMA["properties"]["medicines"]["items"]["properties"])
     with pytest.raises(ValueError):
-        read_prescription(b"x", "application/pdf", client=f)
+        read_prescription(b"x", "application/pdf", session=s)
+    for bad in [answer(""), answer("{}"), answer(out.model_dump_json(), "incomplete"), (403, {})]:
+        with pytest.raises((RuntimeError, ValueError)) as e:
+            read_prescription(b"x", "image/png", session=Session(bad))
+        assert "test-key" not in str(e.value)
+    monkeypatch.setenv("GEMINI_API_KEY", " ")
     with pytest.raises(RuntimeError):
-        read_prescription(b"x", "image/png", client=Fake(None))
+        read_prescription(b"x", "image/png", session=s)

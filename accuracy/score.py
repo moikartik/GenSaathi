@@ -2,7 +2,11 @@
 
 python accuracy/score.py --site https://gensaathi.netlify.app
 
-It needs the site to have an OpenAI key, and OpenAI charges that key for ten photos. The site allows
+or, with what https://gensaathi.netlify.app/test.html showed saved in a file:
+
+python accuracy/score.py --readings readings.json
+
+It needs the site to have a Gemini key. A free one is enough, because these pages are made up. The site allows
 three photos a minute, so a run takes about four minutes. Nothing here is a real prescription, so the
 result says how the reader does on clear print, not on real papers.
 """
@@ -76,14 +80,16 @@ def send(site, photo):
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
-    args.add_argument("--site", required=True)
+    which = args.add_mutually_exclusive_group(required=True)
+    which.add_argument("--site")
+    which.add_argument("--readings", type=Path)
     args.add_argument("--wait", type=float, default=25, help="seconds between photos")
     args = args.parse_args()
-    rows = []
+    rows, saved = [], json.loads(args.readings.read_text(encoding="utf-8")) if args.readings else None
     for i, case in enumerate(json.loads((here / "cases.json").read_text(encoding="utf-8"))):
-        if i:
+        if i and args.site:
             time.sleep(args.wait)
-        found = compare(case, send(args.site, (here / "photos" / case["file"]).read_bytes()))
+        found = compare(case, saved[str(i + 1)] if saved else send(args.site, (here / "photos" / case["file"]).read_bytes()))
         rows.append((case, found))
         print(case["file"], *[f"{x['line'] or x['read']}: {KINDS[x['kind']]}" for x in found], sep="\n  ")
     (here / "results.md").write_text(table(rows, date.today().isoformat()), encoding="utf-8")

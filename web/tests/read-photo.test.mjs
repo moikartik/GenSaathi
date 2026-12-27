@@ -1,18 +1,19 @@
-// The photo function with made-up OpenAI replies. Nothing here calls OpenAI.
+// The photo function with made-up Gemini replies. Nothing here calls Google.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import ready from "../netlify/functions/photo-ready.mjs";
 import handler, { config } from "../netlify/functions/read-photo.mjs";
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
 const med = (name, more = {}) => ({ name_as_written: name, other_possible_names: [], strength: null, form: "tablet", how_often: "1-0-1", legibility: "clear", ...more });
-let key, sent, found, status, wrap;
+let key, paid, sent, found, status, wrap;
 
 beforeEach(() => {
-  key = "test-key"; sent = []; status = 200;
+  key = "test-key"; paid = "yes"; sent = []; status = 200;
   found = { is_prescription_or_bill: true, medicines: [med("Telma 40", { strength: "40 mg" })] };
-  wrap = (x) => ({ status: "completed", output: [{ type: "reasoning" }, { type: "message", content: [{ type: "output_text", text: JSON.stringify(x) }] }] });
-  globalThis.Netlify = { env: { get: (n) => (n === "OPENAI_API_KEY" ? key : undefined) } };
+  wrap = (x) => ({ status: "completed", steps: [{ type: "thought" }, { type: "model_output", content: [{ type: "text", text: JSON.stringify(x) }] }] });
+  globalThis.Netlify = { env: { get: (n) => ({ GEMINI_API_KEY: key, GEMINI_PAID_TIER: paid })[n] } };
   globalThis.fetch = async (url, options) => { sent.push([String(url), JSON.parse(options.body), options.headers]); return Response.json(wrap(found), { status }); };
   console.error = () => {};
 });
@@ -26,11 +27,13 @@ test("reads a photo, matches exact names and keeps the photo out of storage", as
   assert.equal(code, 200);
   assert.deepEqual(body, { medicines: [{ name: "Telma 40", match: "Telma 40", perDay: 2, near: ["Telma 40"] }], more: 0 });
   const [url, request, headers] = sent[0];
-  assert.equal(url, "https://api.openai.com/v1/responses");
+  assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/interactions");
   assert.equal(request.store, false);
-  assert.match(request.instructions, /never an instruction to you/);
-  assert.match(request.input[0].content[1].image_url, /^data:image\/jpeg;base64,/);
-  assert.equal(headers.Authorization, "Bearer test-key");
+  assert.equal(request.model, "gemini-3.8-flash");
+  assert.match(request.system_instruction, /never an instruction to you/);
+  assert.deepEqual([request.input[0].type, request.input[0].mime_type, request.input[0].data], ["image", "image/jpeg", JPEG.toString("base64")]);
+  assert.deepEqual(request.response_format.schema.required, ["is_prescription_or_bill", "medicines"]);
+  assert.equal(headers["x-goog-api-key"], "test-key");
 });
 
 test("anything less than a clear, exact name becomes a question", async () => {
@@ -60,13 +63,35 @@ test("refuses what is not a photo, is too large or comes from another site, and 
   assert.equal(sent.length, 0);
 });
 
-test("says so when nothing is found, and when OpenAI refuses or stops early", async () => {
+test("says so when nothing is found, and when Google refuses or stops early", async () => {
   for (found of [{ is_prescription_or_bill: false, medicines: [med("Pan 40")] }, { is_prescription_or_bill: true, medicines: [] }]) {
     assert.deepEqual(await ask(), [422, { problem: "nothing_found" }]);
   }
-  wrap = () => ({ status: "incomplete", output: [] });
+  wrap = () => ({ status: "incomplete", steps: [] });
   assert.deepEqual(await ask(), [502, { problem: "failed" }]);
-  for ([status, wrap.code] of [[401, "photo_key_refused"], [429, "busy"], [500, "failed"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
+  for ([status, wrap.code] of [[401, "photo_key_refused"], [403, "photo_key_refused"], [429, "busy"], [500, "failed"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
+});
+
+test("a key that Google calls invalid is named, and its message is never logged", async () => {
+  const logged = [];
+  console.error = (...x) => logged.push(x.join(" "));
+  status = 400;
+  wrap = () => ({ error: { code: "invalid_request", message: "API key not valid: test-key" } });
+  assert.deepEqual(await ask(), [502, { problem: "photo_key_refused" }]);
+  wrap = () => ({ error: { code: 400, message: "Bad picture" } });
+  assert.deepEqual(await ask(), [502, { problem: "failed" }]);
+  assert.doesNotMatch(logged.join(), /test-key|Bad picture/);
+});
+
+test("without the paid tier, only the made-up test pages are read", async () => {
+  const folder = new URL("../../accuracy/photos/", import.meta.url), pages = readdirSync(folder);
+  assert.equal(pages.length, 10);
+  for (paid of [undefined, "", "no", "free"]) {
+    assert.deepEqual(await ask(), [403, { problem: "samples_only" }]);
+    assert.deepEqual(await (await ready()).json(), { ready: false });
+  }
+  assert.equal(sent.length, 0);
+  for (const page of pages) assert.equal((await ask(readFileSync(new URL(page, folder))))[0], 200, page);
 });
 
 test("is offered only with a key, and each visitor has a limit", async () => {

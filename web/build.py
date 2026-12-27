@@ -7,6 +7,7 @@ does the arithmetic on the price, pack size and dose that a visitor can edit.
 """
 import json
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 app = Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ sys.path.insert(0, str(app))
 
 from gensaathi.config import APP_NAME, TAGLINE  # noqa: E402
 from gensaathi.matching import FILLER, _split, _written_strengths, find_generic, load_brands, load_catalogue, resolve, suggestions  # noqa: E402
-from gensaathi.reader_rules import ASK, DEFAULT_MODEL, IMAGE_TYPES, INSTRUCTIONS  # noqa: E402
+from gensaathi.reader_rules import ASK, DEFAULT_MODEL, INSTRUCTIONS, SCHEMA  # noqa: E402
 from gensaathi.safety import doctor_reason  # noqa: E402
 from gensaathi.savings import DAYS, TIMES, doses_per_day  # noqa: E402
 from gensaathi.sarvam import CLOSING, LANGUAGES, describe  # noqa: E402
@@ -50,8 +51,16 @@ out = Path(__file__).resolve().parent / "site/data.js"
 out.write_text("// Made by build.py. Do not edit by hand.\nexport default "
                + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 
+# The made-up test pages, for site/test.html.
+pages = sorted((app / "accuracy/photos").glob("*.png"))
+(out.parent / "test-pages").mkdir(exist_ok=True)
+for i, page in enumerate(pages, 1):
+    (out.parent / f"test-pages/{i}.png").write_bytes(page.read_bytes())
+
 # What only the photo function needs: what the reader is told, and every way each brand's strength may be written.
-reader = {"model": DEFAULT_MODEL, "types": sorted(IMAGE_TYPES), "ask": ASK, "instructions": INSTRUCTIONS,
+reader = {"model": DEFAULT_MODEL, "ask": ASK, "instructions": INSTRUCTIONS, "schema": SCHEMA,
+          # The made-up test pages, by content. They are all that a free key may read.
+          "samples": sorted(sha256(p.read_bytes()).hexdigest() for p in pages),
           "filler": sorted(FILLER), "times": TIMES,
           "brands": [{"label": b.label, "form": b.form, "words": sorted(_split(b.label)[0]),
                       "strengths": {u or "none": [sorted(n) for n in _written_strengths(b, u)]

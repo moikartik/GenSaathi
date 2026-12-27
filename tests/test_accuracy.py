@@ -1,4 +1,4 @@
-"""The accuracy test's own checks, with made-up readings. Nothing here calls OpenAI or the site."""
+"""The accuracy test's own checks, with made-up readings. Nothing here calls Gemini or the site."""
 import json
 import sys
 

@@ -1,27 +1,19 @@
-// Reads the medicines from a photo of a printed prescription or bill with an OpenAI model.
+// Reads the medicines from a photo of a printed prescription or bill with Google Gemini.
 //
 // The model only copies what is written. The exact name rules decide whether a name is known, and the
-// page asks the visitor about every other one. The photo is not stored here, and `store: false` asks
-// OpenAI not to keep the request in the account's history. The key stays here on the server.
+// page asks the visitor about every other one. The photo is not stored here, and `store: false` keeps
+// it out of the Gemini project's history. The key stays here on the server.
+//
+// On Gemini's free tier Google may use what is sent to improve its products, and people may review it.
+// So visitors' photos are read only when GEMINI_PAID_TIER is "yes", which says that the key's project has
+// billing on. Until then only the made-up test pages in accuracy/photos are read.
+import { createHash } from "node:crypto";
 import reader from "../reader.js";
 import { dosesPerDay, resolve, sureOf } from "../names.mjs";
-import { problem, reply } from "../shared.mjs";
+import { paidTier, photoKey, problem, reply, setting } from "../shared.mjs";
 
 const LARGEST = 4_000_000;  // bytes. The page shrinks a photo to well under this.
 const MOST_MEDICINES = 6;
-const text = { type: ["string", "null"] };
-const SCHEMA = {
-  type: "object", additionalProperties: false, required: ["is_prescription_or_bill", "medicines"],
-  properties: {
-    is_prescription_or_bill: { type: "boolean" },
-    medicines: { type: "array", items: {
-      type: "object", additionalProperties: false,
-      required: ["name_as_written", "other_possible_names", "strength", "form", "how_often", "legibility"],
-      properties: { name_as_written: text, other_possible_names: { type: "array", items: { type: "string" } }, strength: text,
-        form: text, how_often: text, legibility: { type: "string", enum: ["clear", "unsure", "unreadable"] } },
-    } },
-  },
-};
 
 // What the file really is, whatever it says it is.
 export function imageType(b) {
@@ -30,37 +22,47 @@ export function imageType(b) {
   return b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP" ? "image/webp" : null;
 }
 
+// The kind of refusal, from the status and Google's own error code. Never the message, which can quote the request.
+async function refusal(r) {
+  const e = (await r.json().catch(() => ({}))).error ?? {};
+  const code = String(e.code ?? ""), badKey = /API[ _]key/i.test(JSON.stringify(e)) && r.status === 400;
+  return Object.assign(new Error("Gemini refused"), { status: badKey ? 401 : r.status, code: /^[A-Za-z0-9_]{1,40}$/.test(code) ? code : "" });
+}
+
 async function read(image, type, key) {
-  const r = await fetch("https://api.openai.com/v1/responses", {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
     method: "POST", signal: AbortSignal.timeout(50_000),
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
-      model: (Netlify.env.get("OPENAI_READER_MODEL") ?? "").trim() || reader.model,
-      instructions: reader.instructions, store: false, max_output_tokens: 6000,
-      input: [{ role: "user", content: [
-        { type: "input_text", text: reader.ask },
-        { type: "input_image", image_url: `data:${type};base64,${image.toString("base64")}`, detail: "high" },
-      ] }],
-      text: { format: { type: "json_schema", name: "prescription", strict: true, schema: SCHEMA } },
+      model: setting("GEMINI_READER_MODEL") || reader.model,
+      system_instruction: reader.instructions, store: false,
+      input: [
+        { type: "image", data: image.toString("base64"), mime_type: type, resolution: "high" },
+        { type: "text", text: reader.ask },
+      ],
+      response_format: { type: "text", mime_type: "application/json", schema: reader.schema },
+      generation_config: { thinking_level: "low", max_output_tokens: 6000 },
     }),
   });
-  if (!r.ok) throw Object.assign(new Error("OpenAI refused"), { status: r.status });
+  if (!r.ok) throw await refusal(r);
   const out = await r.json();
-  const said = (out.output ?? []).flatMap((o) => o.content ?? []).find((c) => c.type === "output_text")?.text;
-  if (out.status !== "completed" || !said) throw new Error("no reading");
+  const said = (out.steps ?? []).filter((s) => s.type === "model_output").flatMap((s) => s.content ?? [])
+    .filter((c) => c.type === "text").map((c) => c.text).join("");
+  if (out.status !== "completed" || !said) throw Object.assign(new Error("no reading"), { code: out.status });
   return JSON.parse(said);
 }
 
 export default async (request) => {
   // Other sites can't use this page's key from their own pages.
   if (request.headers.get("Sec-Fetch-Site") && request.headers.get("Sec-Fetch-Site") !== "same-origin") return problem(403, "not_valid");
-  const key = (Netlify.env.get("OPENAI_API_KEY") ?? "").trim().replace(/^["']|["']$/g, "");
+  const key = photoKey();
   if (!key) return problem(503, "no_photo_key");
   if (Number(request.headers.get("Content-Length")) > LARGEST) return problem(413, "too_large");
   const image = Buffer.from(await request.arrayBuffer());
   if (image.length > LARGEST) return problem(413, "too_large");
   const type = imageType(image);
   if (!type) return problem(400, "not_a_photo");
+  if (!paidTier() && !reader.samples.includes(createHash("sha256").update(image).digest("hex"))) return problem(403, "samples_only");
 
   try {
     const found = await read(image, type, key);
@@ -72,7 +74,7 @@ export default async (request) => {
     }));
     return reply(200, { medicines, more: Math.max(0, found.medicines.length - MOST_MEDICINES) });
   } catch (e) {
-    console.error("read-photo:", e.name, e.status ?? "");  // never the key, the photo or the reading
+    console.error("read-photo:", e.name, e.status ?? "", e.code ?? "");  // never the key, the photo or the reading
     return problem(502, { 401: "photo_key_refused", 403: "photo_key_refused", 429: "busy" }[e.status] ?? "failed");
   }
 };

@@ -11,3 +11,5 @@ venv/
 # never commit a real prescription
 uploads/
 private/
+# Copied from accuracy/photos by web/build.py
+web/site/test-pages/

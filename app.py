@@ -45,7 +45,8 @@ if sample:
             for m in next(s for s in samples if s["title"] == title)["medicines"]]
     page_key = title
 else:
-    st.info("Your photo goes to OpenAI to be read. Cover the name, address and phone number first.")
+    st.info("Your photo goes to Google Gemini to be read. Cover the name, address and phone number first. "
+            "With a free Gemini key, use only made-up pages, because Google may use and review them.")
     photo = st.file_uploader("Photo of a printed prescription or bill", type=["jpg", "jpeg", "png", "webp"])
     if photo is None:
         st.stop()
