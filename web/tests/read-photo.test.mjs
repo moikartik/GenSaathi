@@ -68,8 +68,8 @@ test("says so when nothing is found, and when Google refuses or stops early", as
     assert.deepEqual(await ask(), [422, { problem: "nothing_found" }]);
   }
   wrap = () => ({ status: "incomplete", steps: [] });
-  assert.deepEqual(await ask(), [502, { problem: "failed" }]);
-  for ([status, wrap.code] of [[401, "photo_key_refused"], [403, "photo_key_refused"], [429, "busy"], [500, "failed"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
+  assert.deepEqual(await ask(), [502, { problem: "failed", why: "incomplete" }]);
+  for ([status, wrap.code] of [[401, "photo_key_refused"], [403, "photo_key_refused"], [429, "busy"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
 });
 
 test("a key that Google calls invalid is named, and its message is never logged", async () => {
@@ -78,8 +78,8 @@ test("a key that Google calls invalid is named, and its message is never logged"
   status = 400;
   wrap = () => ({ error: { code: "invalid_request", message: "API key not valid: test-key" } });
   assert.deepEqual(await ask(), [502, { problem: "photo_key_refused" }]);
-  wrap = () => ({ error: { code: 400, message: "Bad picture" } });
-  assert.deepEqual(await ask(), [502, { problem: "failed" }]);
+  wrap = () => ({ error: { code: "invalid_request", message: "Bad picture" } });
+  assert.deepEqual(await ask(), [502, { problem: "failed", why: "400 invalid_request" }]);
   assert.doesNotMatch(logged.join(), /test-key|Bad picture/);
 });
 

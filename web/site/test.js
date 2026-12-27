@@ -24,7 +24,7 @@ $("run").addEventListener("click", async () => {
     }
     tries = 0;
     if (out.problem && out.problem !== "nothing_found") {
-      $("progress").textContent = `Stopped at page ${i}: ${PLAIN[out.problem] ?? out.problem}.`;
+      $("progress").textContent = `Stopped at page ${i}: ${PLAIN[out.problem] ?? out.problem}${out.why ? ` (${out.why})` : ""}.`;
       $("run").disabled = false;
       return;
     }
