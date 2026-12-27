@@ -58,7 +58,8 @@ export async function translate(text, language, key, seconds, until, mode = "mod
     input: text, source_language_code: "en-IN", target_language_code: language,
     model: "mayura:v1", mode, numerals_format: "international",
   }, key, seconds, until);
-  return out.translated_text;
+  // Mayura sometimes misspells the scheme's name in English letters.
+  return (out.translated_text ?? "").replace(/\bJan A[a-z]*dhi\b/g, "Jan Aushadhi");
 }
 
 export function failure(name, e) {
