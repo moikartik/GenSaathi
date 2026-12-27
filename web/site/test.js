@@ -2,6 +2,7 @@
 const PAGES = 10, GAP = 25_000;  // the site allows three photos a minute
 const PLAIN = {
   no_photo_key: "the site has no Gemini key yet. A key saved in Netlify counts from the next deploy",
+  photo_no_credit: "Google wants credit on this key. Its project is on a prepaid billing account with none left",
   photo_key_refused: "Google refused the site's Gemini key",
   busy: "too many photos were sent in a short time, here or at Google. Try again later",
 };

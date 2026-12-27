@@ -80,7 +80,7 @@ export default async (request) => {
     return reply(200, { medicines, more: Math.max(0, found.medicines.length - MOST_MEDICINES) });
   } catch (e) {
     console.error("read-photo:", e.name, e.status ?? "", e.code ?? "");  // never the key, the photo or the reading
-    const code = { 401: "photo_key_refused", 403: "photo_key_refused", 429: "busy" }[e.status] ?? "failed";
+    const code = { 401: "photo_key_refused", 402: "photo_no_credit", 403: "photo_key_refused", 429: "busy" }[e.status] ?? "failed";
     // The status and Google's short code say what went wrong. Nothing from the photo or the key is in them.
     return code === "failed" ? reply(502, { problem: code, why: [e.status, e.code || e.name].filter(Boolean).join(" ") }) : problem(502, code);
   }

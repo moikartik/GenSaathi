@@ -260,6 +260,7 @@ $("language").addEventListener("change", update);
 // Reading a photo. It is offered only when the site has a key for it.
 const PHOTO_PROBLEMS = {
   no_photo_key: "Photo reading isn’t set up on this site yet. Pick each name from the list instead.",
+  photo_no_credit: "This site has no Gemini credit left, so photos can’t be read right now.",
   photo_key_refused: "Google did not accept this site’s key, so photos can’t be read right now.",
   samples_only: "Photo reading isn’t open to visitors yet. Pick each name from the list instead.",
   too_large: "This photo is too large. Take it again from a little further away.",

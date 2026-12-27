@@ -69,7 +69,7 @@ test("says so when nothing is found, and when Google refuses or stops early", as
   }
   wrap = () => ({ status: "incomplete", steps: [] });
   assert.deepEqual(await ask(), [502, { problem: "failed", why: "incomplete" }]);
-  for ([status, wrap.code] of [[401, "photo_key_refused"], [403, "photo_key_refused"], [429, "busy"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
+  for ([status, wrap.code] of [[401, "photo_key_refused"], [402, "photo_no_credit"], [403, "photo_key_refused"], [429, "busy"]]) assert.deepEqual(await ask(), [502, { problem: wrap.code }]);
 });
 
 test("a key that Google calls invalid is named, and its message is never logged", async () => {

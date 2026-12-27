@@ -57,6 +57,8 @@ The keys are settings in Netlify and never reach the browser: `SARVAM_API_KEY`, 
 
 [Google's terms](https://ai.google.dev/gemini-api/terms), read on 27 December 2026, treat free and paid use of Gemini differently. On the free tier Google may use what is sent to improve its products, people may review it, and personal or sensitive information must not be sent. Once the key's project has billing on, Google does not use it that way, and keeps a log for a limited time to check for misuse.
 
+A free key must come from a project with no billing account linked. A project on a prepaid billing account with no credit answers 402 and reads nothing, even the test pages.
+
 A real prescription is personal, so there are two steps:
 
 - **`GEMINI_API_KEY` alone:** the server reads only the ten made-up test pages in this repository, and the page does not offer photos.
