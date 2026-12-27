@@ -1,16 +1,28 @@
 // Checks each match with Sarvam Prism, explains the result with Sarvam-105B and translates it with Mayura.
 //
-// Prism can take a match away but never add one. The explanation is used only when it keeps every
-// medicine name, the total and no number of its own. Otherwise the page's plain text is used. The
-// doctor's warnings and the closing line never go through the model: they are added word for word.
+// Prism can take a match away but never add one. Sarvam-105B writes one sentence for each medicine and
+// one for the total, and each is checked against its own facts. A sentence that loses the name, loses an
+// amount or brings in another number is replaced by the page's plain wording. The doctor's warnings and
+// the closing line never go through the model: they are added word for word.
 import data from "../../site/data.js";
 import { plainSummary, rupees, totals } from "../../site/core.js";
 import { brands, failure, keepFor, languageFrom, linesFrom, numbersIn, problem, reply, sarvam, sarvamKey, translate } from "../shared.mjs";
 
 const SURE = 0.9;
 const NOT_SURE = "The second check was not sure of this match. Ask your pharmacist.";
-const RULES = "Rewrite the facts for an older person in short, simple English sentences. Use only these facts. "
-  + "Keep every medicine name and number. Add no medical advice. Use under 120 words.";
+const RULES = "You explain medicine costs to an older person in India. For each fact, write one or two short, simple English "
+  + "sentences that say the same thing. Copy the medicine name and every rupee amount exactly as written. Use no other numbers. "
+  + "Add no medical advice and nothing that is not in the fact.";
+const ANSWER = {
+  type: "object", additionalProperties: false, required: ["medicines", "total"],
+  properties: {
+    medicines: { type: "array", items: {
+      type: "object", additionalProperties: false, required: ["name", "sentence"],
+      properties: { name: { type: "string" }, sentence: { type: "string" } },
+    } },
+    total: { type: "string" },
+  },
+};
 
 // Prism's probability that both are the same medicine.
 async function sameMedicine(line, key, until) {
@@ -27,32 +39,50 @@ async function sameMedicine(line, key, until) {
   return out.answers.same.noul;
 }
 
-// True when the model kept the facts: every name, the total, and no number that is not in them.
-export function keepsTheFacts(text, facts, lines) {
-  const known = new Set(numbersIn(facts)), said = numbersIn(text), t = totals(lines);
-  return lines.every((x) => text.toLowerCase().includes(x.brand.toLowerCase()))
-    && said.every((n) => known.has(n)) && (!t.counted || said.includes(Number(rupees(t.saving))));
+const amounts = (x) => (x.status === "saving" ? [x.now, x.later].map((n) => Number(rupees(n))) : []);
+
+// True when the sentence names the medicine, says each amount and has no number that is not in its fact.
+export function keepsTheFact(sentence, fact, name, needed) {
+  const known = new Set(numbersIn(fact)), said = numbersIn(sentence);
+  return sentence.toLowerCase().includes(name.toLowerCase()) && needed.every((n) => said.includes(n)) && said.every((n) => known.has(n));
+}
+
+async function askTheModel(facts, key, until) {
+  try {
+    const out = await sarvam("/v2/chat/completions", {
+      model: "sarvam-105b", reasoning_effort: "low", max_tokens: 4096, temperature: 0.2,
+      response_format: { type: "json_schema", json_schema: { name: "explanation", strict: true, schema: ANSWER } },
+      messages: [{ role: "system", content: RULES }, { role: "user", content: JSON.stringify(facts) }],
+    }, key, 28, until);
+    return JSON.parse(out.choices[0].message.content);
+  } catch (e) {
+    if ([402, 403].includes(e.status)) throw e;
+    console.error("explain: the model failed:", e.name, e.status ?? "");
+    return null;
+  }
 }
 
 async function explain(lines, key, until) {
-  const doctor = lines.filter((x) => x.status === "doctor"), rest = lines.filter((x) => x.status !== "doctor");
-  if (rest.length) {
-    const facts = plainSummary(rest, "").join(" ").trim();
-    try {
-      const out = await sarvam("/v2/chat/completions", {
-        model: "sarvam-105b", reasoning_effort: "low", max_tokens: 2048, temperature: 0.2,
-        messages: [{ role: "system", content: RULES }, { role: "user", content: facts }],
-      }, key, 28, until);
-      const text = (out.choices[0].message.content ?? "").trim();
-      if (text && keepsTheFacts(text, facts, rest)) {
-        return { parts: [text, ...doctor.map((x) => `${x.brand}: ${x.note}`), data.closing], byModel: true };
-      }
-    } catch (e) {
-      if ([402, 403].includes(e.status)) throw e;
-      console.error("explain: the model failed:", e.name, e.status ?? "");
-    }
-  }
-  return { parts: plainSummary(lines, data.closing), byModel: false };
+  const rest = lines.filter((x) => x.status !== "doctor"), t = totals(lines);
+  const plain = new Map(lines.map((x) => [x, plainSummary([x], "")[0]]));
+  const facts = rest.map((x) => ({ name: x.brand, fact: plain.get(x) + (x.status === "saving" ? ` That saves ${rupees(x.saving)} rupees a month.` : "") }));
+  const total = `You could save ${rupees(t.saving)} rupees a month.`;
+  const answer = rest.length ? await askTheModel({ medicines: facts, ...(t.counted && { total }) }, key, until) : null;
+
+  const said = Array.isArray(answer?.medicines) ? answer.medicines : [];
+  let written = 0;
+  const pick = (sentence, fact, name, needed, own) => {
+    const text = typeof sentence === "string" ? sentence.trim() : "";
+    if (!text || !keepsTheFact(text, fact, name, needed)) return own;
+    written++;
+    return text;
+  };
+  const parts = lines.map((x) => {
+    if (x.status === "doctor") return plain.get(x);
+    return pick(said.find((m) => m?.name === x.brand)?.sentence, facts.find((f) => f.name === x.brand).fact, x.brand, amounts(x), plain.get(x));
+  });
+  if (t.counted) parts.push(pick(answer?.total, total, "", [Number(rupees(t.saving))], total));
+  return { parts: [...parts, data.closing], written, asked: rest.length + (t.counted ? 1 : 0) };
 }
 
 export default async (request) => {
@@ -69,15 +99,15 @@ export default async (request) => {
     const blocked = matched.filter((_, i) => !(sure[i] >= SURE)).map((x) => x.brand);  // no answer counts as not sure
     const checked = lines.map((x) => (blocked.includes(x.brand) ? { brand: x.brand, status: "no_match", note: NOT_SURE } : x));
 
-    let { parts, byModel } = await explain(checked, key, until);
+    let { parts, written, asked } = await explain(checked, key, until);
     if (language !== "en-IN") {
-      const translated = await Promise.all(parts.map((p) => translate(p, language, key, 15, until)));
+      const translated = await Promise.all(parts.map((p) => translate(p, language, key, 15, until, "classic-colloquial")));
       // Each part must keep its own numbers, so an amount can't move to another medicine.
       const same = (a, b) => String([...new Set(numbersIn(a))].sort()) === String([...new Set(numbersIn(b))].sort());
       if (translated.some((t, i) => !t || !same(t, parts[i]))) return problem(502, "number_changed");
       parts = translated;
     }
-    return reply(200, { parts, language, byModel, checked: matched.length, blocked, note: NOT_SURE }, keepFor(byModel ? 86400 : 60));
+    return reply(200, { parts, language, written, asked, checked: matched.length, blocked, note: NOT_SURE }, keepFor(written === asked ? 86400 : 60));
   } catch (e) {
     return failure("explain", e);
   }

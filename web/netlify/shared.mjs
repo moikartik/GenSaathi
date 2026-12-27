@@ -53,10 +53,10 @@ export async function sarvam(path, body, key, seconds, until = Infinity) {
   }
 }
 
-export async function translate(text, language, key, seconds, until) {
+export async function translate(text, language, key, seconds, until, mode = "modern-colloquial") {
   const out = await sarvam("/translate", {
     input: text, source_language_code: "en-IN", target_language_code: language,
-    model: "mayura:v1", mode: "modern-colloquial", numerals_format: "international",
+    model: "mayura:v1", mode, numerals_format: "international",
   }, key, seconds, until);
   return out.translated_text;
 }

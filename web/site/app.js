@@ -130,7 +130,9 @@ const clearExplanation = serverButton("explain", "/api/explain", "Sarvam is chec
   const made = [
     out.checked ? (out.blocked.length ? `Sarvam Prism was not sure of ${out.blocked.join(" and ")}, so it is left out of the saving.`
       : `Sarvam Prism agreed with ${out.checked === 1 ? "the match" : `all ${out.checked} matches`}.`) : "",
-    out.byModel ? "Written by Sarvam-105B." : "This is the page’s own wording, because Sarvam-105B gave no wording that kept every fact.",
+    !out.asked ? "" : out.written === out.asked ? "Written by Sarvam-105B."
+      : out.written ? "Written by Sarvam-105B, except where its wording lost a fact. Those lines are the page’s own."
+        : "This is the page’s own wording, because Sarvam-105B gave none that kept the facts.",
     out.language === "en-IN" ? "" : "Translated by Sarvam Mayura."];
   box.append(el("p", { className: "hint", textContent: made.filter(Boolean).join(" ") }));
 });
