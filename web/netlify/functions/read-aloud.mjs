@@ -26,8 +26,10 @@ export function savingFrom(params) {
   for (const row of rows) {
     const [label, ...rest] = row.split("|");
     const [perDay, paid, size] = rest.map((x) => (x.trim() ? Number(x) : NaN));
-    if (rest.length !== 3 || !brands.has(label) || !within(perDay, 0, 12) || !within(paid, 0, 100000)
-      || !within(size, 0, 1000) || !Number.isInteger(size)) return null;
+    if (rest.length !== 3 || !brands.has(label)) return null;
+    // Only a medicine with a generic needs its numbers. The page leaves them empty for the others.
+    if (brands.get(label).generic && !(within(perDay, 0, 12) && within(paid, 0, 100000)
+      && within(size, 0, 1000) && Number.isInteger(size))) return null;
     lines.push(workOut(brands.get(label), perDay, paid, size, data.days));
   }
   const t = totals(lines);

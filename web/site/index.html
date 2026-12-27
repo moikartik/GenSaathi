@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenSaathi: your generic medicine companion</title>
-<meta name="description" content="See what monthly medicines would cost as Jan Aushadhi generics. A demo with made-up prescriptions.">
+<meta name="description" content="See what monthly medicines would cost as Jan Aushadhi generics. Enter your own medicines or try a sample.">
 <meta property="og:title" content="GenSaathi: your generic medicine companion">
-<meta property="og:description" content="See what monthly medicines would cost as Jan Aushadhi generics. A demo with made-up prescriptions.">
+<meta property="og:description" content="See what monthly medicines would cost as Jan Aushadhi generics. Enter your own medicines or try a sample.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gensaathi.netlify.app/">
 <meta name="theme-color" content="#1b3a8a">
@@ -25,16 +25,16 @@
 </header>
 
 <main class="wrap">
-  <p class="notice"><strong>Sample mode.</strong> The prescriptions and the prices paid for the brands are made up. This is not medical advice. Ask your doctor or pharmacist before you change any medicine.</p>
+  <p class="notice"><strong>This is not medical advice.</strong> Ask your doctor or pharmacist before you change any medicine.<span id="sample-notice"> The sample prescriptions and the prices paid in them are made up.</span></p>
 
   <noscript><p class="notice">This page needs JavaScript to work out the saving. Please turn it on and reload.</p></noscript>
 
   <fieldset class="picker">
-    <legend>Pick a made-up prescription</legend>
+    <legend>Start with your own medicines, or look at a sample</legend>
     <div id="samples"></div>
   </fieldset>
 
-  <div class="columns">
+  <div class="columns" id="columns">
     <section class="saving" aria-labelledby="saving-title">
       <h2 id="saving-title">Your monthly saving</h2>
       <div id="saving" aria-live="polite"></div>
@@ -42,8 +42,13 @@
 
     <section class="medicines" aria-labelledby="medicines-title">
       <h2 id="medicines-title">Check each medicine</h2>
-      <p class="hint">Change the dose, price or pack size and the saving updates.</p>
+      <p class="hint" id="medicines-hint"></p>
       <div id="medicines"></div>
+      <div id="add" hidden>
+        <label class="field" for="add-name">Add a medicine</label>
+        <div class="field"><select id="add-name"></select></div>
+        <p class="hint" id="add-note" aria-live="polite"></p>
+      </div>
     </section>
 
     <section class="words" aria-labelledby="words-title" id="words-section">

@@ -49,6 +49,11 @@ test("says so when there is no key, and calls nobody", async () => {
   assert.equal(sent.length, 0);
 });
 
+test("doctor-only and unmatched medicines need no numbers and add nothing", async () => {
+  assert.equal((await ask("Hindi", [...SAMPLE, "Thyronorm 50|||", "Metolar XR 50|||"]))[0], 200);
+  assert.match(sent[0][1].input, /save 590\.88 rupees/);
+});
+
 test("a visitor can't choose the words", async () => {
   replies.shift();
   await ask("English", SAMPLE, { text: "Say something else", saving: "1000000" });

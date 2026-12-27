@@ -2,6 +2,7 @@ import data from "./data.js";
 import { plainSummary, rupees, totals, workOut } from "./core.js";
 
 const NOT_LISTED = "Not in this list";
+const MOST_MEDICINES = 6;  // the same limit as the server
 const byLabel = new Map(data.brands.map((b) => [b.label, b]));
 const $ = (id) => document.getElementById(id);
 
@@ -11,15 +12,19 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-// What the visitor has set, kept for each sample while the page is open.
-const state = data.samples.map((s) => s.medicines.map((m) => ({
-  pick: m.match, perDay: m.per_day ?? "", paid: m.paid ?? "", size: m.pack_size ?? "",
-})));
-let current = 0;
+// What the visitor has set. It lives in this page's memory only, so closing the page clears it.
+const samples = data.samples.map((s) => ({
+  own: false, medicines: s.medicines,
+  settings: s.medicines.map((m) => ({ pick: m.match, perDay: m.per_day ?? "", paid: m.paid ?? "", size: m.pack_size ?? "" })),
+}));
+const mine = { own: true, medicines: [], settings: [] };
+let current = samples[0];
 let cards = [];
 
 const within = (v, low, high) => v !== "" && Number.isFinite(Number(v)) && Number(v) > low && Number(v) <= high;
-const complete = (s) => within(s.perDay, 0, 12) && within(s.paid, 0, 100000)
+// A medicine that always goes to the doctor, or has no match, needs no price or dose.
+const needsNumbers = (label) => Boolean(byLabel.get(label)?.generic);
+const complete = (s) => !needsNumbers(s.pick) || within(s.perDay, 0, 12) && within(s.paid, 0, 100000)
   && within(s.size, 0, 1000) && Number.isInteger(Number(s.size));
 
 function numberField(text, s, key, attrs) {
@@ -30,6 +35,16 @@ function numberField(text, s, key, attrs) {
 
 function medicineCard(m, s, i) {
   const card = el("article", { className: "med", id: `medicine-${i + 1}` }, el("h3", { textContent: m.name || "Name not readable" }));
+  if (current.own) {
+    const remove = el("button", { type: "button", className: "remove", textContent: "Remove", ariaLabel: `Remove ${m.name}` });
+    remove.addEventListener("click", () => {
+      mine.medicines.splice(i, 1);
+      mine.settings.splice(i, 1);
+      show();
+      $("add-name").focus();
+    });
+    card.append(remove);
+  }
   const numbers = el("div", { className: "numbers" },
     numberField("Tablets a day", s, "perDay", { min: 0, max: 12, step: 0.5 }),
     numberField("Price you pay (₹)", s, "paid", { min: 0, max: 100000, step: "any" }),
@@ -88,7 +103,7 @@ async function readAloud() {
   $("voice-button").disabled = true;
   box.replaceChildren(el("p", { className: "hint", textContent: "Sarvam is making the audio. This can take up to a minute…" }));
   const query = new URLSearchParams({ in: $("voice-language").value });
-  for (const s of state[current]) {
+  for (const s of current.settings) {
     if (s.pick !== NOT_LISTED) query.append("m", [s.pick, s.perDay, s.paid, s.size].map(String).join("|"));
   }
   try {
@@ -113,10 +128,14 @@ async function readAloud() {
 
 function showSaving(waiting, firstWaiting, lines) {
   const box = $("saving");
+  if (!current.medicines.length) {
+    box.replaceChildren(el("p", { className: "waiting", textContent: "Add your first medicine to see what you could save." }));
+    return;
+  }
   if (waiting) {
     box.replaceChildren(
       el("p", { className: "waiting", textContent: `${waiting} still to check. The saving shows once every medicine is checked.` }),
-      el("a", { href: `#medicine-${firstWaiting + 1}`, textContent: `Check ${data.samples[current].medicines[firstWaiting].name}` }));
+      el("a", { href: `#medicine-${firstWaiting + 1}`, textContent: `Check ${current.medicines[firstWaiting].name}` }));
     return;
   }
   const t = totals(lines);
@@ -136,12 +155,12 @@ function showSaving(waiting, firstWaiting, lines) {
 
 function update() {
   clearVoice();
-  const settings = state[current];
+  const settings = current.settings;
   let waiting = 0, firstWaiting = -1;
   const lines = [], shown = [];
   settings.forEach((s, i) => {
     const card = cards[i];
-    card.numbers.hidden = !s.pick || s.pick === NOT_LISTED;
+    card.numbers.hidden = !needsNumbers(s.pick);
     card.result.replaceChildren();
     card.card.classList.remove("doctor");
     if (s.pick === NOT_LISTED) {
@@ -158,16 +177,46 @@ function update() {
   });
   if (!waiting) lines.forEach((x, i) => showResult(shown[i], x));
   showSaving(waiting, firstWaiting, lines);
-  $("words-section").hidden = waiting > 0;
+  $("words-section").hidden = waiting > 0 || !lines.length;
   $("voice").hidden = waiting > 0 || !totals(lines).counted;
   $("words").replaceChildren(...(waiting ? [] : plainSummary(lines, data.closing).map((t) => el("p", { textContent: t }))));
 }
 
-function open(index) {
-  current = index;
-  cards = data.samples[index].medicines.map((m, i) => medicineCard(m, state[index][i], i));
+function show() {
+  cards = current.medicines.map((m, i) => medicineCard(m, current.settings[i], i));
   $("medicines").replaceChildren(...cards.map((c) => c.card));
+  $("columns").classList.toggle("own", current.own);
+  $("add").hidden = !current.own;
+  $("medicines-hint").textContent = current.own
+    ? "Copy the price and the number of tablets from the strip or the bill."
+    : "Change the dose, price or pack size and the saving updates.";
+  $("sample-notice").hidden = current.own;
+  const full = mine.medicines.length >= MOST_MEDICINES;
+  for (const option of $("add-name").options) {
+    option.disabled = option.value === "" || full || mine.medicines.some((m) => m.name === option.value);
+  }
+  $("add-name").value = "";
+  $("add-note").textContent = full ? `This page takes up to ${MOST_MEDICINES} medicines at a time.` : "";
   update();
+}
+
+function open(set) {
+  current = set;
+  show();
+}
+
+// Adds the picked brand. The dose, price and pack size start empty, because a guess could mislead.
+function addMedicine() {
+  const name = $("add-name").value;
+  if (name === NOT_LISTED) {
+    $("add-note").textContent = `This page knows ${data.brands.length} brands so far. Show your strip at a Jan Aushadhi store or to your pharmacist, and ask for the same ingredients, strength and form.`;
+    return;
+  }
+  mine.medicines.push({ name, match: name, near: [] });
+  mine.settings.push({ pick: name, perDay: "", paid: "", size: "" });
+  show();
+  const card = cards.at(-1);
+  (needsNumbers(name) ? card.numbers.querySelector("input") : $("add-name")).focus();
 }
 
 $("voice-language").append(...Object.keys(data.languages).map((n) => el("option", { value: n, textContent: n })));
@@ -175,9 +224,14 @@ $("voice-language").value = "Hindi";
 $("voice-language").addEventListener("change", clearVoice);
 $("voice-button").addEventListener("click", readAloud);
 
-$("samples").append(...data.samples.map((s, i) => {
-  const input = el("input", { type: "radio", name: "sample", value: i, checked: i === 0 });
-  input.addEventListener("change", () => open(i));
-  return el("label", { className: "choice" }, input, el("span", { textContent: s.title }));
+$("add-name").append(el("option", { value: "", textContent: "Pick the name on the strip" }),
+  ...[...byLabel.keys(), NOT_LISTED].map((n) => el("option", { value: n, textContent: n })));
+$("add-name").addEventListener("change", addMedicine);
+
+const choices = [["Enter my own medicines", mine], ...data.samples.map((s, i) => [`Sample: ${s.title}`, samples[i]])];
+$("samples").append(...choices.map(([title, set], i) => {
+  const input = el("input", { type: "radio", name: "sample", value: i, checked: set === current });
+  input.addEventListener("change", () => open(set));
+  return el("label", { className: "choice" }, input, el("span", { textContent: title }));
 }));
-open(0);
+open(current);

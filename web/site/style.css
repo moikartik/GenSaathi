@@ -54,6 +54,12 @@ h1 { font-size: clamp(2.75rem, 9vw, 4.25rem); line-height: .95; font-weight: 800
 .med { background: #fff; padding: 1rem 1.125rem 1.125rem; margin-top: .75rem; border-radius: 4px; scroll-margin-top: 1rem; }
 .med.doctor { border-left: 7px solid var(--red); padding-left: calc(1.125rem - 7px); } /* the red line on Indian prescription strips */
 .med h3 { font-size: 1.3125rem; line-height: 1.25; font-weight: 700; }
+.med { position: relative; }
+.remove { position: absolute; top: .6rem; right: .6rem; min-height: 2.75rem; padding: .4rem .8rem; border: 0; border-radius: 6px; background: none; color: var(--blue); font: 600 1rem/1.2 "Anek Latin", system-ui, sans-serif; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.med:has(.remove) h3 { padding-right: 5.5rem; }
+#add { background: #fff; margin-top: .75rem; padding: 1rem 1.125rem 1.125rem; border: 2px dashed var(--foil-dark); border-radius: 4px; }
+#add label { font-weight: 700; font-size: 1.1875rem; color: var(--ink); }
+.columns.own .medicines { order: -1; }
 .ask { margin-top: .35rem; }
 label.field { display: block; font-size: 1rem; line-height: 1.25; color: var(--soft); }
 .field input, .field select { display: block; width: 100%; min-height: 3rem; margin-top: .25rem; padding: .4rem .7rem; font: 600 1.125rem/1.2 "Anek Latin", system-ui, sans-serif; color: var(--ink); background: #fff; border: 1.5px solid #7d89a3; border-radius: 6px; }
