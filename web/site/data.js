@@ -27,7 +27,21 @@ export default {
     "pack_size": 15,
     "drug_code": "2490",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 2.5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 2.5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -39,7 +53,21 @@ export default {
     "pack_size": 10,
     "drug_code": "264",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -51,7 +79,21 @@ export default {
     "pack_size": 10,
     "drug_code": "266",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "atorvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "atorvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -63,7 +105,21 @@ export default {
     "pack_size": 10,
     "drug_code": "267",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "atorvastatin 20 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "atorvastatin 20 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -75,13 +131,34 @@ export default {
     "pack_size": 10,
     "drug_code": "456",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "atorvastatin 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "atorvastatin 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
    "label": "Eptoin 100",
    "doctor": "This is a epilepsy medicine where a small change can matter. Do not switch it without your doctor.",
-   "generic": null
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "phenytoin 100 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
   },
   {
    "label": "Glycomet 500 SR",
@@ -92,7 +169,21 @@ export default {
     "pack_size": 10,
     "drug_code": "372",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 500 mg"
+     ],
+     "form": "tablet",
+     "release": "prolonged"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 500 mg"
+    ],
+    "form": "tablet",
+    "release": "prolonged"
    }
   },
   {
@@ -104,13 +195,34 @@ export default {
     "pack_size": 10,
     "drug_code": "145",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 500 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 500 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
    "label": "Metolar XR 50",
    "doctor": null,
-   "generic": null
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "metoprolol succinate 50 mg"
+    ],
+    "form": "capsule",
+    "release": "prolonged"
+   }
   },
   {
    "label": "Pan 20",
@@ -121,7 +233,21 @@ export default {
     "pack_size": 10,
     "drug_code": "2038",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "pantoprazole 20 mg"
+     ],
+     "form": "tablet",
+     "release": "gastro-resistant"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "pantoprazole 20 mg"
+    ],
+    "form": "tablet",
+    "release": "gastro-resistant"
    }
   },
   {
@@ -133,7 +259,21 @@ export default {
     "pack_size": 10,
     "drug_code": "212",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "pantoprazole 40 mg"
+     ],
+     "form": "tablet",
+     "release": "gastro-resistant"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "pantoprazole 40 mg"
+    ],
+    "form": "tablet",
+    "release": "gastro-resistant"
    }
   },
   {
@@ -145,7 +285,21 @@ export default {
     "pack_size": 15,
     "drug_code": "759",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -157,7 +311,21 @@ export default {
     "pack_size": 10,
     "drug_code": "418",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 20 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 20 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -169,7 +337,21 @@ export default {
     "pack_size": 10,
     "drug_code": "1044",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -181,7 +363,21 @@ export default {
     "pack_size": 10,
     "drug_code": "299",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 20 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 20 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -193,7 +389,21 @@ export default {
     "pack_size": 10,
     "drug_code": "300",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -205,7 +415,21 @@ export default {
     "pack_size": 10,
     "drug_code": "1813",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 80 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 80 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
@@ -217,18 +441,48 @@ export default {
     "pack_size": 15,
     "drug_code": "417",
     "source": "janaushadhi.gov.in",
-    "as_of": "2026-12-25"
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg",
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg",
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
    }
   },
   {
    "label": "Thyronorm 50",
    "doctor": "This is a thyroid medicine where a small change can matter. Do not switch it without your doctor.",
-   "generic": null
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "thyroxine 0.05 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
   },
   {
    "label": "Warf 5",
    "doctor": "This is a blood thinner where a small change can matter. Do not switch it without your doctor.",
-   "generic": null
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "warfarin 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
   }
  ],
  "samples": [

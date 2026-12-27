@@ -54,10 +54,12 @@
     <section class="words" aria-labelledby="words-title" id="words-section">
       <h2 id="words-title">In simple words</h2>
       <div id="words"></div>
-      <div id="voice" hidden>
-        <label class="field" for="voice-language">Read it aloud in</label>
-        <div class="field"><select id="voice-language"></select></div>
-        <button type="button" id="voice-button">Read my saving aloud</button>
+      <div id="explain-result" aria-live="polite"></div>
+      <div id="sarvam">
+        <label class="field" for="language">Language</label>
+        <div class="field"><select id="language"></select></div>
+        <button type="button" class="main" id="explain-button">Check and explain</button>
+        <button type="button" class="main" id="voice-button">Read my saving aloud</button>
         <div id="voice-result" aria-live="polite"></div>
       </div>
     </section>
@@ -66,8 +68,10 @@
   <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">What this page does and does not do</h2>
     <p>It matches a brand only to a generic with the same ingredients, strength, form and release type. Medicines such as thyroxine and warfarin always go to the doctor and stay out of the saving.</p>
-    <p>Everything you type stays on this page until you press <strong>Read my saving aloud</strong>. Then the medicine names, doses, prices and pack sizes shown go to this site’s own server, which works out the saving again. It sends only the sentence with your saving to Sarvam, where Mayura translates it and Sarvam’s latest TTS model speaks it, with Bulbul v3 as the backup.</p>
-    <p>The full app also has steps to read a photo with OpenAI, and to check and explain the result with Sarvam. Those steps don’t run on this page.</p>
+    <p>Everything you type stays on this page until you press a button that uses Sarvam. Then the medicine names, doses, prices and pack sizes shown go to this site’s own server, which works out the saving again.</p>
+    <p><strong>Check and explain</strong> sends the brand and generic ingredients to Sarvam Prism for a second check. Prism can take a match away, but never add one. Then Sarvam-105B gets the medicine names and amounts and puts the result in simple words, and Mayura translates it. If the wording loses a name or changes a number, it is not used.</p>
+    <p><strong>Read my saving aloud</strong> sends only the sentence with your saving. Mayura translates it and Sarvam’s latest TTS model speaks it, with Bulbul v3 as the backup.</p>
+    <p>The page keeps nothing you type. A finished answer is kept on the server for up to a day, so that the same question isn’t paid for twice.</p>
     <p>Generic prices are from the <a href="https://janaushadhi.gov.in/product-portfolio/product-mrp-list">Jan Aushadhi price list</a>, read on 25 December 2026. They can change.</p>
     <p><a href="https://github.com/moikartik/GenSaathi">See the code and what has been tested</a></p>
   </section>

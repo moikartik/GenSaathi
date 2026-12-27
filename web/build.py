@@ -16,7 +16,7 @@ from gensaathi.config import APP_NAME, TAGLINE  # noqa: E402
 from gensaathi.matching import find_generic, load_brands, load_catalogue, resolve, suggestions  # noqa: E402
 from gensaathi.safety import doctor_reason  # noqa: E402
 from gensaathi.savings import DAYS, doses_per_day  # noqa: E402
-from gensaathi.sarvam import CLOSING, LANGUAGES  # noqa: E402
+from gensaathi.sarvam import CLOSING, LANGUAGES, describe  # noqa: E402
 
 brands = load_brands(app / "data/brands.csv")
 catalogue = load_catalogue(app / "data/jan_aushadhi.csv")
@@ -27,8 +27,8 @@ def product(b):
     reason, g = doctor_reason(b), find_generic(b, catalogue)
     generic = None if reason or g is None else {
         "label": g.label, "mrp": g.mrp, "pack_size": g.pack_size,
-        "drug_code": g.drug_code, "source": g.source, "as_of": g.as_of}
-    return {"label": b.label, "doctor": reason, "generic": generic}
+        "drug_code": g.drug_code, "source": g.source, "as_of": g.as_of, "is": describe(g)}
+    return {"label": b.label, "doctor": reason, "generic": generic, "is": describe(b)}
 
 
 def row(m):

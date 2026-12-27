@@ -78,52 +78,82 @@ function showResult(card, x) {
   }
 }
 
-// Reading the saving aloud. The key and the wording are on the server, in netlify/functions/read-aloud.mjs.
-const VOICE_PROBLEMS = {
-  no_key: "The voice isn’t set up yet, so nothing can be read aloud. The rest of the page works as usual.",
-  key_refused: "Sarvam did not accept this site’s key, so nothing can be read aloud right now.",
-  no_credits: "This site’s Sarvam credits have run out, so nothing can be read aloud right now.",
-  number_changed: "The translation changed the amount, so it is not read out. Try English.",
-  busy: "The voice is busy. Try again in a minute.",
+// The Sarvam buttons. The key and the wording are on the server, in netlify/functions.
+const PROBLEMS = {
+  no_key: "Sarvam isn’t set up on this site yet. The rest of the page works as usual.",
+  key_refused: "Sarvam did not accept this site’s key, so this can’t run right now.",
+  no_credits: "This site’s Sarvam credits have run out, so this can’t run right now.",
+  number_changed: "The translation changed a number, so it is not used. Try English.",
+  busy: "Sarvam is busy. Try again in a minute.",
 };
-let voiceRequest = null, voiceClip = null;
+const FAILED = "That did not work. Check your connection and try again in a minute.";
+const blocked = new Map();  // brands whose match Prism was not sure of, with the note to show
+const htmlLanguage = (code) => (code === "od-IN" ? "or-IN" : code);
+let voiceClip = null;
 
-function clearVoice() {
-  voiceRequest?.abort();
-  voiceRequest = null;
-  $("voice-result").replaceChildren();
-  $("voice-button").disabled = false;
+// One button that asks the server. `reset` stops it and clears its box.
+function serverButton(name, path, waitingText, show, wanted = () => true) {
+  const button = $(`${name}-button`), box = $(`${name}-result`);
+  let request = null;
+  const reset = () => { request?.abort(); request = null; box.replaceChildren(); button.disabled = false; };
+  button.addEventListener("click", async () => {
+    reset();
+    const mine = request = new AbortController();
+    button.disabled = true;
+    box.replaceChildren(el("p", { className: "hint", textContent: waitingText }));
+    const query = new URLSearchParams({ in: $("language").value });
+    for (const s of current.settings) {
+      if (s.pick === NOT_LISTED || !wanted(s.pick)) continue;
+      query.append("m", (needsNumbers(s.pick) ? [s.pick, s.perDay, s.paid, s.size] : [s.pick, "", "", ""]).join("|"));
+    }
+    let out;
+    try {
+      const r = await fetch(`${path}?${query}`, { signal: mine.signal });
+      out = await r.json().catch(() => ({ problem: r.status === 429 ? "busy" : "failed" }));
+    } catch { out = { problem: "failed" }; }
+    if (request !== mine) return;
+    request = null;
+    button.disabled = false;
+    box.replaceChildren();
+    if (out.problem) box.append(el("p", { className: "server-problem", textContent: PROBLEMS[out.problem] ?? FAILED }));
+    else show(out, box);
+  });
+  return reset;
+}
+
+const clearExplanation = serverButton("explain", "/api/explain", "Sarvam is checking the matches and writing this in simple words. This can take up to a minute…", (out, box) => {
+  if (out.blocked.length) {
+    out.blocked.forEach((brand) => blocked.set(brand, out.note));
+    update();
+  }
+  $("words").replaceChildren(...out.parts.map((t) => el("p", { lang: htmlLanguage(out.language), textContent: t })));
+  const made = [
+    out.checked ? (out.blocked.length ? `Sarvam Prism was not sure of ${out.blocked.join(" and ")}, so it is left out of the saving.`
+      : `Sarvam Prism agreed with ${out.checked === 1 ? "the match" : `all ${out.checked} matches`}.`) : "",
+    out.byModel ? "Written by Sarvam-105B." : "This is the page’s own wording, because Sarvam-105B gave no wording that kept every fact.",
+    out.language === "en-IN" ? "" : "Translated by Sarvam Mayura."];
+  box.append(el("p", { className: "hint", textContent: made.filter(Boolean).join(" ") }));
+});
+
+const stopVoice = serverButton("voice", "/api/read-aloud", "Sarvam is making the audio. This can take up to a minute…", (out, box) => {
+  voiceClip = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
+  const player = el("audio", { controls: true, src: voiceClip });
+  box.append(el("p", { lang: htmlLanguage(out.language), className: "spoken", textContent: out.text }), player,
+    el("p", { className: "hint", textContent: `Voice by ${out.voice === "latest" ? "Sarvam’s latest TTS model" : "Sarvam Bulbul v3"}.${out.language === "en-IN" ? "" : " Translation by Sarvam Mayura."}` }));
+  player.play().catch(() => {});  // some phones wait for a tap on the player
+}, (label) => !blocked.has(label));  // the voice must say the same saving as the page
+
+function clearSarvam() {
+  clearExplanation();
+  stopVoice();
   if (voiceClip) URL.revokeObjectURL(voiceClip);
   voiceClip = null;
 }
 
-async function readAloud() {
-  clearVoice();
-  const box = $("voice-result"), mine = voiceRequest = new AbortController();
-  $("voice-button").disabled = true;
-  box.replaceChildren(el("p", { className: "hint", textContent: "Sarvam is making the audio. This can take up to a minute…" }));
-  const query = new URLSearchParams({ in: $("voice-language").value });
-  for (const s of current.settings) {
-    if (s.pick !== NOT_LISTED) query.append("m", [s.pick, s.perDay, s.paid, s.size].map(String).join("|"));
-  }
-  try {
-    const r = await fetch(`/api/read-aloud?${query}`, { signal: mine.signal });
-    const out = await r.json().catch(() => ({ problem: r.status === 429 ? "busy" : "failed" }));
-    if (voiceRequest !== mine) return;
-    if (!out.audio) {
-      box.replaceChildren(el("p", { className: "voice-problem", textContent: VOICE_PROBLEMS[out.problem] ?? "The audio could not be made. Try again in a minute." }));
-      return;
-    }
-    voiceClip = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
-    const player = el("audio", { controls: true, src: voiceClip });
-    box.replaceChildren(el("p", { lang: out.language === "od-IN" ? "or-IN" : out.language, className: "spoken", textContent: out.text }), player,
-      el("p", { className: "hint", textContent: `Voice by ${out.voice === "latest" ? "Sarvam’s latest TTS model" : "Sarvam Bulbul v3"}.${out.language === "en-IN" ? "" : " Translation by Sarvam Mayura."}` }));
-    player.play().catch(() => {});  // some phones wait for a tap on the player
-  } catch (e) {
-    if (voiceRequest === mine) box.replaceChildren(el("p", { className: "voice-problem", textContent: "The audio could not be made. Check your connection and try again." }));
-  } finally {
-    if (voiceRequest === mine) $("voice-button").disabled = false;
-  }
+// The result for one medicine. A match that Prism was not sure of is taken away.
+function result(s) {
+  const x = workOut(byLabel.get(s.pick), Number(s.perDay), Number(s.paid), Number(s.size), data.days);
+  return x.status === "saving" && blocked.has(x.brand) ? { brand: x.brand, status: "no_match", note: blocked.get(x.brand) } : x;
 }
 
 function showSaving(waiting, firstWaiting, lines) {
@@ -154,7 +184,7 @@ function showSaving(waiting, firstWaiting, lines) {
 }
 
 function update() {
-  clearVoice();
+  clearSarvam();
   const settings = current.settings;
   let waiting = 0, firstWaiting = -1;
   const lines = [], shown = [];
@@ -172,13 +202,13 @@ function update() {
       if (s.pick) card.result.replaceChildren(el("p", { textContent: "Fill in all three boxes to see the saving." }));
       return;
     }
-    lines.push(workOut(byLabel.get(s.pick), Number(s.perDay), Number(s.paid), Number(s.size), data.days));
+    lines.push(result(s));
     shown.push(card);
   });
   if (!waiting) lines.forEach((x, i) => showResult(shown[i], x));
   showSaving(waiting, firstWaiting, lines);
   $("words-section").hidden = waiting > 0 || !lines.length;
-  $("voice").hidden = waiting > 0 || !totals(lines).counted;
+  $("voice-button").hidden = !totals(lines).counted;
   $("words").replaceChildren(...(waiting ? [] : plainSummary(lines, data.closing).map((t) => el("p", { textContent: t }))));
 }
 
@@ -219,10 +249,9 @@ function addMedicine() {
   (needsNumbers(name) ? card.numbers.querySelector("input") : $("add-name")).focus();
 }
 
-$("voice-language").append(...Object.keys(data.languages).map((n) => el("option", { value: n, textContent: n })));
-$("voice-language").value = "Hindi";
-$("voice-language").addEventListener("change", clearVoice);
-$("voice-button").addEventListener("click", readAloud);
+$("language").append(...Object.keys(data.languages).map((n) => el("option", { value: n, textContent: n })));
+$("language").value = "Hindi";
+$("language").addEventListener("change", update);
 
 $("add-name").append(el("option", { value: "", textContent: "Pick the name on the strip" }),
   ...[...byLabel.keys(), NOT_LISTED].map((n) => el("option", { value: n, textContent: n })));
