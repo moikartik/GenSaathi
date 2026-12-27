@@ -56,7 +56,12 @@ export default async (request) => {
   // Other sites can't use this page's key from their own pages.
   if (request.headers.get("Sec-Fetch-Site") && request.headers.get("Sec-Fetch-Site") !== "same-origin") return problem(403, "not_valid");
   const key = photoKey();
-  if (!key) return problem(503, "no_photo_key");
+  if (!key) {
+    // The names alone, never a value, so that a misspelt or empty setting shows in the server's log.
+    const names = Object.keys(Netlify.env.toObject?.() ?? {}).filter((n) => /gemini|google/i.test(n));
+    console.error(`No GEMINI_API_KEY. Settings with a similar name: ${names.join(", ") || "none"}.`);
+    return problem(503, "no_photo_key");
+  }
   if (Number(request.headers.get("Content-Length")) > LARGEST) return problem(413, "too_large");
   const image = Buffer.from(await request.arrayBuffer());
   if (image.length > LARGEST) return problem(413, "too_large");
