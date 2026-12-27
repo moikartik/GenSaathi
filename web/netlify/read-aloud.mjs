@@ -6,9 +6,9 @@
 // The key stays here on the server, in the SARVAM_API_KEY environment variable. A visitor can only
 // send medicine names from the list, numbers and a language. The sentence is always built here, so
 // nobody can make it say something else.
-import data from "../../site/data.js";
-import { rupees, totals } from "../../site/core.js";
-import { failure, keepFor, languageFrom, linesFrom, numbersIn, problem, reply, sarvam, sarvamKey, translate } from "../shared.mjs";
+import data from "../site/data.js";
+import { rupees, totals } from "../site/core.js";
+import { failure, keepFor, languageFrom, linesFrom, numbersIn, problem, reply, sarvam, sarvamKey, translate } from "./shared.mjs";
 
 const BACKUP = { model: "bulbul:v3", speaker: "shubh" };
 
@@ -55,10 +55,4 @@ export default async (request) => {
   } catch (e) {
     return failure("read-aloud", e);
   }
-};
-
-export const config = {
-  path: "/api/read-aloud",
-  method: "GET",
-  rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };

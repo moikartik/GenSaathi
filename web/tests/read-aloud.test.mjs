@@ -1,7 +1,7 @@
 // The read-aloud function with made-up Sarvam replies. Nothing here calls Sarvam.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import handler from "../netlify/functions/read-aloud.mjs";
+import handler from "../netlify/functions/sarvam.mjs";
 
 const SAMPLE = ["Telma 40|1|90|10", "Glycomet 500 SR|2|40|10", "Atorva 10|1|70|10"];
 let key, voice, sent, replies;
@@ -19,9 +19,9 @@ beforeEach(() => {
 });
 
 async function ask(language = "Hindi", medicines = SAMPLE, extra = {}) {
-  const q = new URLSearchParams({ in: language, ...extra });
+  const q = new URLSearchParams({ do: "read-aloud", in: language, ...extra });
   medicines.forEach((m) => q.append("m", m));
-  const r = await handler(new Request(`https://example.test/api/read-aloud?${q}`));
+  const r = await handler(new Request(`https://example.test/api/sarvam?${q}`));
   return [r.status, await r.json(), r.headers];
 }
 

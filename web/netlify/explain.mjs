@@ -4,9 +4,9 @@
 // one for the total, and each is checked against its own facts. A sentence that loses the name, loses an
 // amount or brings in another number is replaced by the page's plain wording. The doctor's warnings and
 // the closing line never go through the model: they are added word for word.
-import data from "../../site/data.js";
-import { plainSummary, rupees, totals } from "../../site/core.js";
-import { brands, failure, keepFor, languageFrom, linesFrom, numbersIn, problem, reply, sarvam, sarvamKey, translate } from "../shared.mjs";
+import data from "../site/data.js";
+import { plainSummary, rupees, totals } from "../site/core.js";
+import { brands, failure, keepFor, languageFrom, linesFrom, numbersIn, problem, reply, sarvam, sarvamKey, translate } from "./shared.mjs";
 
 const SURE = 0.9;
 const NOT_SURE = "The second check was not sure of this match. Ask your pharmacist.";
@@ -120,10 +120,4 @@ export default async (request) => {
   } catch (e) {
     return failure("explain", e);
   }
-};
-
-export const config = {
-  path: "/api/explain",
-  method: "GET",
-  rateLimit: { windowLimit: 4, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };

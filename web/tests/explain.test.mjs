@@ -1,8 +1,9 @@
 // The explain function with made-up Sarvam replies. Nothing here calls Sarvam.
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import data from "../site/data.js";
-import handler, { config } from "../netlify/functions/explain.mjs";
+import handler, { config } from "../netlify/functions/sarvam.mjs";
 
 const SAMPLE = ["Telma 40|1|90|10", "Atorva 10|1|70|10"];
 const write = (facts) => ({ medicines: facts.medicines.map((m) => ({ name: m.name, sentence: `In simple words, ${m.fact}` })), total: facts.total ? `Good news. ${facts.total}` : "" });
@@ -25,9 +26,9 @@ beforeEach(() => {
 });
 
 async function ask(language = "English", medicines = SAMPLE, extra = {}) {
-  const q = new URLSearchParams({ in: language, ...extra });
+  const q = new URLSearchParams({ do: "explain", in: language, ...extra });
   medicines.forEach((m) => q.append("m", m));
-  const r = await handler(new Request(`https://example.test/api/explain?${q}`));
+  const r = await handler(new Request(`https://example.test/api/sarvam?${q}`));
   return [r.status, await r.json(), r.headers];
 }
 const calls = (path) => sent.filter((s) => s[0] === path).map((s) => s[1]);
@@ -116,4 +117,10 @@ test("a visitor can't add words, and Sarvam's refusals are named", async () => {
   }
 });
 
-test("each visitor has a limit", () => assert.ok(config.rateLimit.windowLimit <= 6 && config.rateLimit.aggregateBy.includes("ip")));
+test("each visitor has a limit, and the site stays within the plan's two", async () => {
+  assert.ok(config.rateLimit.windowLimit <= 8 && config.rateLimit.aggregateBy.includes("ip"));
+  const folder = new URL("../netlify/functions/", import.meta.url);
+  const all = await Promise.all(readdirSync(folder).map((f) => import(new URL(f, folder))));
+  assert.ok(all.filter((f) => f.config.rateLimit).length <= 2);
+  assert.equal((await handler(new Request("https://example.test/api/sarvam?do=toString"))).status, 400);
+});

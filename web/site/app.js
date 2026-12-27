@@ -78,7 +78,7 @@ function showResult(card, x) {
   }
 }
 
-// The Sarvam buttons. The key and the wording are on the server, in netlify/functions.
+// The Sarvam buttons. The key and the wording are on the server, in web/netlify.
 const PROBLEMS = {
   no_key: "Sarvam isn’t set up on this site yet. The rest of the page works as usual.",
   key_refused: "Sarvam did not accept this site’s key, so this can’t run right now.",
@@ -92,7 +92,7 @@ const htmlLanguage = (code) => (code === "od-IN" ? "or-IN" : code);
 let voiceClip = null;
 
 // One button that asks the server. `reset` stops it and clears its box.
-function serverButton(name, path, waitingText, show, wanted = () => true) {
+function serverButton(name, job, waitingText, show, wanted = () => true) {
   const button = $(`${name}-button`), box = $(`${name}-result`);
   let request = null;
   const reset = () => { request?.abort(); request = null; box.replaceChildren(); button.disabled = false; };
@@ -101,14 +101,14 @@ function serverButton(name, path, waitingText, show, wanted = () => true) {
     const mine = request = new AbortController();
     button.disabled = true;
     box.replaceChildren(el("p", { className: "hint", textContent: waitingText }));
-    const query = new URLSearchParams({ in: $("language").value });
+    const query = new URLSearchParams({ do: job, in: $("language").value });
     for (const s of current.settings) {
       if (s.pick === NOT_LISTED || !wanted(s.pick)) continue;
       query.append("m", (needsNumbers(s.pick) ? [s.pick, s.perDay, s.paid, s.size] : [s.pick, "", "", ""]).join("|"));
     }
     let out;
     try {
-      const r = await fetch(`${path}?${query}`, { signal: mine.signal });
+      const r = await fetch(`/api/sarvam?${query}`, { signal: mine.signal });
       out = await r.json().catch(() => ({ problem: r.status === 429 ? "busy" : "failed" }));
     } catch { out = { problem: "failed" }; }
     if (request !== mine) return;
@@ -121,7 +121,7 @@ function serverButton(name, path, waitingText, show, wanted = () => true) {
   return reset;
 }
 
-const clearExplanation = serverButton("explain", "/api/explain", "Sarvam is checking the matches and writing this in simple words. This can take up to a minute…", (out, box) => {
+const clearExplanation = serverButton("explain", "explain", "Sarvam is checking the matches and writing this in simple words. This can take up to a minute…", (out, box) => {
   if (out.blocked.length) {
     out.blocked.forEach((brand) => blocked.set(brand, out.note));
     update();
@@ -137,7 +137,7 @@ const clearExplanation = serverButton("explain", "/api/explain", "Sarvam is chec
   box.append(el("p", { className: "hint", textContent: made.filter(Boolean).join(" ") }));
 });
 
-const stopVoice = serverButton("voice", "/api/read-aloud", "Sarvam is making the audio. This can take up to a minute…", (out, box) => {
+const stopVoice = serverButton("voice", "read-aloud", "Sarvam is making the audio. This can take up to a minute…", (out, box) => {
   voiceClip = URL.createObjectURL(new Blob([Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0))], { type: "audio/wav" }));
   const player = el("audio", { controls: true, src: voiceClip });
   box.append(el("p", { lang: htmlLanguage(out.language), className: "spoken", textContent: out.text }), player,

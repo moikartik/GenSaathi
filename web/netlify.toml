@@ -6,6 +6,6 @@
   # A deploy started by hand has no new commit, so it always builds. That picks up a new key.
   ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../data ../gensaathi"
 
-# read-aloud.mjs is the only code that runs on a server. It holds the Sarvam key.
+# The only code that runs on a server. The keys stay there.
 [functions]
   directory = "netlify/functions"
