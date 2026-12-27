@@ -10,9 +10,11 @@ import { brands, failure, keepFor, languageFrom, linesFrom, numbersIn, problem, 
 
 const SURE = 0.9;
 const NOT_SURE = "The second check was not sure of this match. Ask your pharmacist.";
-const RULES = "You explain medicine costs to an older person in India. For each fact, write one or two short, simple English "
-  + "sentences that say the same thing. Copy the medicine name and every rupee amount exactly as written. Use no other numbers. "
-  + "Add no medical advice and nothing that is not in the fact.";
+const RULES = "You explain medicine costs to an older person in India, the way a kind grandchild would. Rewrite each fact in your own "
+  + "words, in one or two short, simple English sentences. Copy the medicine name, the Jan Aushadhi product name and every rupee amount "
+  + "exactly as written. Use no other numbers. Add no medical advice and nothing that is not in the fact. Example: the fact "
+  + "'Brandol 5: the Jan Aushadhi match is Genericol Tablets IP 5mg. It costs 12 rupees a month instead of 90. That saves 78 rupees a month.' "
+  + "becomes 'You pay 90 rupees a month for Brandol 5. The Jan Aushadhi one, Genericol Tablets IP 5mg, costs 12 rupees. That leaves 78 rupees in your pocket.'";
 const ANSWER = {
   type: "object", additionalProperties: false, required: ["medicines", "total"],
   properties: {

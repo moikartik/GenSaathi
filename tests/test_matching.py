@@ -1,3 +1,4 @@
+import csv
 from dataclasses import replace
 
 import pytest
@@ -18,6 +19,7 @@ def get(name, strength=None):
     ("Telma 40", "40 mg", "Telma 40"), ("Tab. TELMA", "40mg", "Telma 40"), ("Glycomet SR 500", None, "Glycomet 500 SR"),
     ("Glycomet 500", "500 mg", "Glycomet 500"), ("Telma AM", "40/5 mg", "Telma AM"),
     ("Thyronorm", "50 mcg", "Thyronorm 50"), ("Amlong 5", "5 mg", "Amlong 5"),
+    ("Metolar XR 50", "50 mg", "Metolar XR 50"), ("Metolar XR 50", "47.5 mg", "Metolar XR 50"), ("Telmikind-AM", "40/5 mg", "Telmikind AM"),
 ])
 def test_exact_names_resolve(name, strength, label):
     assert get(name, strength) == label
@@ -25,10 +27,19 @@ def test_exact_names_resolve(name, strength, label):
 
 @pytest.mark.parametrize("name, strength", [
     ("Telma", None), ("Telma 60", "60 mg"), ("Telma 40", "80 mg"), ("Amlong 25", "2.5 mg"), ("Telna 40", "40 mg"), ("Glycomet XR 500", None),
-    ("Thyronorm", "50 mg"), ("Telma AM", None), (None, "40 mg"), ("", ""),
+    ("Thyronorm", "50 mg"), ("Glyciphage SR", "1 mg"), ("Metolar XR 50", "25 mg"), ("Telma AM", None), (None, "40 mg"), ("", ""),
 ])
 def test_anything_else_is_a_question_not_a_guess(name, strength):
     assert get(name, strength) is None
+
+
+def test_every_brand_resolves_to_itself_and_has_a_source():
+    rows = list(csv.DictReader(open(DATA / "brands.csv", encoding="utf-8")))
+    assert len({r["label"] for r in rows}) == len(rows) == len(BRANDS) == 48
+    assert all(r["source"].startswith("https://") and r["read_on"] for r in rows)
+    for b in BRANDS:
+        strength = "40/5 mg" if b.label.endswith("AM") else None
+        assert get(b.label, strength) == b.label
 
 
 def test_near_names_are_only_suggested():

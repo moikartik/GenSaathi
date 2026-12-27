@@ -27,6 +27,7 @@ ALIASES = {
     "phenytoin sodium": "phenytoin",
 }
 FILLER = {"tab", "tabs", "tablet", "tablets", "cap", "caps", "capsule", "capsules", "t", "mg", "mcg", "g", "ip"}
+UNIT = re.compile(r"\d\s*(mcg|mg|g)\b")
 TO_MCG = {"mcg": 1.0, "mg": 1000.0, "g": 1_000_000.0}
 
 
@@ -86,15 +87,24 @@ def _strength_numbers(product: Product, unit: Optional[str]) -> set[float]:
     return {mcg / 1000 if mcg >= 1000 else mcg for _, mcg in product.ingredients}
 
 
+def _written_strengths(product: Product, unit: Optional[str]) -> list[set[float]]:
+    """The strength as the ingredients give it. A few brands print another number: Metolar XR 50 holds
+    47.5 mg of metoprolol succinate. Only for those, the number in the brand name counts too."""
+    given, printed = _strength_numbers(product, unit), _split(product.label)[1]
+    if printed and not UNIT.search(product.label.casefold()) and printed != _strength_numbers(product, None):
+        return [given, printed, given | printed]
+    return [given]
+
+
 def resolve(name: Optional[str], strength: Optional[str], brands: list[Product]) -> Optional[Product]:
     """The one known medicine that fits every word and number written. Otherwise None."""
     words, numbers = _split(name or "")
     numbers |= _split(strength or "")[1]
-    units = set(re.findall(r"\d\s*(mcg|mg|g)\b", f"{name or ''} {strength or ''}".casefold()))
+    units = set(UNIT.findall(f"{name or ''} {strength or ''}".casefold()))
     if not words or not numbers or len(units) > 1:
         return None
     unit = units.pop() if units else None
-    hits = [b for b in brands if _split(b.label)[0] == words and _strength_numbers(b, unit) == numbers]
+    hits = [b for b in brands if _split(b.label)[0] == words and numbers in _written_strengths(b, unit)]
     return hits[0] if len(hits) == 1 else None
 
 

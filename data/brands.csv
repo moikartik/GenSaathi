@@ -1,21 +1,49 @@
-label,ingredients,form,release
-Amlong 2.5,amlodipine 2.5 mg,tablet,immediate
-Amlong 5,amlodipine 5 mg,tablet,immediate
-Atorva 10,atorvastatin 10 mg,tablet,immediate
-Atorva 20,atorvastatin 20 mg,tablet,immediate
-Atorva 40,atorvastatin 40 mg,tablet,immediate
-Eptoin 100,phenytoin 100 mg,tablet,immediate
-Glycomet 500 SR,metformin 500 mg,tablet,prolonged
-Glycomet 500,metformin 500 mg,tablet,immediate
-Metolar XR 50,metoprolol succinate 50 mg,capsule,prolonged
-Pan 20,pantoprazole 20 mg,tablet,gastro-resistant
-Pan 40,pantoprazole 40 mg,tablet,gastro-resistant
-Rosuvas 10,rosuvastatin 10 mg,tablet,immediate
-Rosuvas 20,rosuvastatin 20 mg,tablet,immediate
-Rosuvas 5,rosuvastatin 5 mg,tablet,immediate
-Telma 20,telmisartan 20 mg,tablet,immediate
-Telma 40,telmisartan 40 mg,tablet,immediate
-Telma 80,telmisartan 80 mg,tablet,immediate
-Telma AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate
-Thyronorm 50,thyroxine 50 mcg,tablet,immediate
-Warf 5,warfarin 5 mg,tablet,immediate
+label,ingredients,form,release,source,read_on
+Acitrom 2,acenocoumarol 2 mg,tablet,immediate,https://www.1mg.com/drugs/acitrom-2-tablet-113478,2026-12-27
+Amlokind 5,amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/amlokind-5-tablet-665338,2026-12-27
+Amlong 2.5,amlodipine 2.5 mg,tablet,immediate,https://www.1mg.com/drugs/amlong-2.5-tablet-122886,2026-12-27
+Amlong 5,amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/amlong-tablet-792551,2026-12-27
+Amlopres 5,amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/amlopres-5-tablet-530530,2026-12-27
+Atorlip 10,atorvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/atorlip-10-tablet-68116,2026-12-27
+Atorva 10,atorvastatin 10 mg,tablet,immediate,https://www.apollopharmacy.in/medicine/atorva-10mg-tablet-15-s,2026-12-27
+Atorva 20,atorvastatin 20 mg,tablet,immediate,https://www.1mg.com/drugs/atorva-20-tablet-513352,2026-12-27
+Atorva 40,atorvastatin 40 mg,tablet,immediate,https://www.1mg.com/drugs/atorva-40-tablet-46666,2026-12-27
+Eltroxin 50,thyroxine 50 mcg,tablet,immediate,https://www.1mg.com/drugs/eltroxin-50mcg-tablet-641335,2026-12-27
+Eptoin 100,phenytoin 100 mg,tablet,immediate,https://www.1mg.com/drugs/eptoin-tablet-346986,2026-12-27
+Glyciphage 500,metformin 500 mg,tablet,immediate,https://www.1mg.com/drugs/glyciphage-tablet-18013,2026-12-27
+Glyciphage SR 1 g,metformin 1000 mg,tablet,prolonged,https://www.1mg.com/drugs/glyciphage-sr-1gm-tablet-154977,2026-12-27
+Glyciphage SR 500,metformin 500 mg,tablet,prolonged,https://www.1mg.com/drugs/glyciphage-sr-500mg-tablet-149311,2026-12-27
+Glycomet 250,metformin 250 mg,tablet,immediate,https://www.1mg.com/drugs/glycomet-250-tablet-17967,2026-12-27
+Glycomet 500,metformin 500 mg,tablet,immediate,https://www.1mg.com/drugs/glycomet-tablet-18033,2026-12-27
+Glycomet 500 SR,metformin 500 mg,tablet,prolonged,https://www.1mg.com/drugs/glycomet-500-sr-tablet-117725,2026-12-27
+Metolar XR 50,metoprolol succinate 47.5 mg,capsule,prolonged,https://www.1mg.com/drugs/metolar-xr-50-capsule-18479,2026-12-27
+Okamet 500,metformin 500 mg,tablet,immediate,https://www.1mg.com/drugs/okamet-500mg-tablet-751242,2026-12-27
+Pan 20,pantoprazole 20 mg,tablet,gastro-resistant,https://www.alkemlabs.com/pdf/adverse/PAN.pdf,2026-12-27
+Pan 40,pantoprazole 40 mg,tablet,gastro-resistant,https://www.alkemlabs.com/pdf/adverse/PAN.pdf,2026-12-27
+Pantocid 40,pantoprazole 40 mg,tablet,gastro-resistant,https://sunpharma.com/wp-content/uploads/2026/05/Pantocid-Tab-pi-Eng-2026.pdf,2026-12-27
+Pantodac 40,pantoprazole 40 mg,tablet,gastro-resistant,https://www.1mg.com/drugs/pantodac-40-tablet-324554,2026-12-27
+Pantop 40,pantoprazole 40 mg,tablet,gastro-resistant,https://www.1mg.com/drugs/pantop-40-tablet-26028,2026-12-27
+Roseday 10,rosuvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/roseday-10-tablet-642668,2026-12-27
+Rosulip 10,rosuvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/rosulip-10-tablet-325638,2026-12-27
+Rosulip 20,rosuvastatin 20 mg,tablet,immediate,https://www.1mg.com/drugs/rosulip-20-tablet-31094,2026-12-27
+Rosuvas 5,rosuvastatin 5 mg,tablet,immediate,https://www.1mg.com/drugs/rosuvas-5-tablet-31059,2026-12-27
+Rosuvas 10,rosuvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/rosuvas-10-tablet-113791,2026-12-27
+Rosuvas 20,rosuvastatin 20 mg,tablet,immediate,https://www.1mg.com/drugs/rosuvas-20-tablet-31109,2026-12-27
+Rozavel 10,rosuvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/Rozavel-Tablet-1092947,2026-12-27
+Rozavel 20,rosuvastatin 20 mg,tablet,immediate,https://www.1mg.com/drugs/rozavel-20-tablet-31101,2026-12-27
+Stamlo 5,amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/stamlo-5-tablet-368012,2026-12-27
+Storvas 10,atorvastatin 10 mg,tablet,immediate,https://www.1mg.com/drugs/storvas-10-tablet-46532,2026-12-27
+Tazloc 40,telmisartan 40 mg,tablet,immediate,https://www.apollopharmacy.in/medicine/tazloc-40mg-tablet-10-s,2026-12-27
+Tegrital 200,carbamazepine 200 mg,tablet,immediate,https://www.1mg.com/drugs/tegrital-200-tablet-48865,2026-12-27
+Telma 20,telmisartan 20 mg,tablet,immediate,https://www.1mg.com/drugs/telma-20-tablet-200221,2026-12-27
+Telma 40,telmisartan 40 mg,tablet,immediate,https://www.1mg.com/drugs/telma-40-tablet-340679,2026-12-27
+Telma 80,telmisartan 80 mg,tablet,immediate,https://www.1mg.com/drugs/telma-80-tablet-116361,2026-12-27
+Telma AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/telma-am-tablet-164332,2026-12-27
+Telmikind 40,telmisartan 40 mg,tablet,immediate,https://www.1mg.com/drugs/telmikind-40-tablet-36188,2026-12-27
+Telmikind AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/telmikind-am-tablet-74107,2026-12-27
+Telsartan 40,telmisartan 40 mg,tablet,immediate,https://www.1mg.com/drugs/telsartan-40-tablet-342836,2026-12-27
+Telsartan AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/telsartan-am-tablet-141254,2026-12-27
+Telvas 40,telmisartan 40 mg,tablet,immediate,https://www.apollopharmacy.in/medicine/telvas-40-tablet-15-s,2026-12-27
+Telvas AM,telmisartan 40 mg + amlodipine 5 mg,tablet,immediate,https://www.1mg.com/drugs/telvas-am-tablet-846271,2026-12-27
+Thyronorm 50,thyroxine 50 mcg,tablet,immediate,https://www.1mg.com/drugs/thyronorm-50mcg-tablet-357013,2026-12-27
+Warf 5,warfarin 5 mg,tablet,immediate,https://www.1mg.com/drugs/warf-5-tablet-541663,2026-12-27

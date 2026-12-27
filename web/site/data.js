@@ -19,6 +19,44 @@ export default {
  },
  "brands": [
   {
+   "label": "Acitrom 2",
+   "doctor": "This is a blood thinner where a small change can matter. Do not switch it without your doctor.",
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "acenocoumarol 2 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Amlokind 5",
+   "doctor": null,
+   "generic": {
+    "label": "Amlodipine Tablets IP 5mg",
+    "mrp": 5.68,
+    "pack_size": 10,
+    "drug_code": "264",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
    "label": "Amlong 2.5",
    "doctor": null,
    "generic": {
@@ -65,6 +103,58 @@ export default {
    "is": {
     "ingredients": [
      "amlodipine 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Amlopres 5",
+   "doctor": null,
+   "generic": {
+    "label": "Amlodipine Tablets IP 5mg",
+    "mrp": 5.68,
+    "pack_size": 10,
+    "drug_code": "264",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Atorlip 10",
+   "doctor": null,
+   "generic": {
+    "label": "Atorvastatin Tablets IP 10mg",
+    "mrp": 9.08,
+    "pack_size": 10,
+    "drug_code": "266",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "atorvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "atorvastatin 10 mg"
     ],
     "form": "tablet",
     "release": "immediate"
@@ -149,12 +239,154 @@ export default {
    }
   },
   {
+   "label": "Eltroxin 50",
+   "doctor": "This is a thyroid medicine where a small change can matter. Do not switch it without your doctor.",
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "thyroxine 0.05 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
    "label": "Eptoin 100",
    "doctor": "This is a epilepsy medicine where a small change can matter. Do not switch it without your doctor.",
    "generic": null,
    "is": {
     "ingredients": [
      "phenytoin 100 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Glyciphage 500",
+   "doctor": null,
+   "generic": {
+    "label": "Metformin Hydrochloride Tablets IP 500mg",
+    "mrp": 6.81,
+    "pack_size": 10,
+    "drug_code": "145",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 500 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 500 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Glyciphage SR 1 g",
+   "doctor": null,
+   "generic": {
+    "label": "Metformin Hydrochloride Sustained Release Tablets IP 1000 mg",
+    "mrp": 13.62,
+    "pack_size": 10,
+    "drug_code": "144",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 1000 mg"
+     ],
+     "form": "tablet",
+     "release": "prolonged"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 1000 mg"
+    ],
+    "form": "tablet",
+    "release": "prolonged"
+   }
+  },
+  {
+   "label": "Glyciphage SR 500",
+   "doctor": null,
+   "generic": {
+    "label": "Metformin Hydrochloride Prolonged release Tablets IP 500 mg",
+    "mrp": 10.79,
+    "pack_size": 10,
+    "drug_code": "372",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 500 mg"
+     ],
+     "form": "tablet",
+     "release": "prolonged"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 500 mg"
+    ],
+    "form": "tablet",
+    "release": "prolonged"
+   }
+  },
+  {
+   "label": "Glycomet 250",
+   "doctor": null,
+   "generic": {
+    "label": "Metformin Hydrochloride Tablets IP 250 mg",
+    "mrp": 3.75,
+    "pack_size": 10,
+    "drug_code": "2706",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 250 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 250 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Glycomet 500",
+   "doctor": null,
+   "generic": {
+    "label": "Metformin Hydrochloride Tablets IP 500mg",
+    "mrp": 6.81,
+    "pack_size": 10,
+    "drug_code": "145",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "metformin 500 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "metformin 500 mg"
     ],
     "form": "tablet",
     "release": "immediate"
@@ -187,7 +419,19 @@ export default {
    }
   },
   {
-   "label": "Glycomet 500",
+   "label": "Metolar XR 50",
+   "doctor": null,
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "metoprolol succinate 47.5 mg"
+    ],
+    "form": "capsule",
+    "release": "prolonged"
+   }
+  },
+  {
+   "label": "Okamet 500",
    "doctor": null,
    "generic": {
     "label": "Metformin Hydrochloride Tablets IP 500mg",
@@ -210,18 +454,6 @@ export default {
     ],
     "form": "tablet",
     "release": "immediate"
-   }
-  },
-  {
-   "label": "Metolar XR 50",
-   "doctor": null,
-   "generic": null,
-   "is": {
-    "ingredients": [
-     "metoprolol succinate 50 mg"
-    ],
-    "form": "capsule",
-    "release": "prolonged"
    }
   },
   {
@@ -277,6 +509,188 @@ export default {
    }
   },
   {
+   "label": "Pantocid 40",
+   "doctor": null,
+   "generic": {
+    "label": "Pantoprazole Gastro Resistant Tablets IP 40 mg",
+    "mrp": 12.47,
+    "pack_size": 10,
+    "drug_code": "212",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "pantoprazole 40 mg"
+     ],
+     "form": "tablet",
+     "release": "gastro-resistant"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "pantoprazole 40 mg"
+    ],
+    "form": "tablet",
+    "release": "gastro-resistant"
+   }
+  },
+  {
+   "label": "Pantodac 40",
+   "doctor": null,
+   "generic": {
+    "label": "Pantoprazole Gastro Resistant Tablets IP 40 mg",
+    "mrp": 12.47,
+    "pack_size": 10,
+    "drug_code": "212",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "pantoprazole 40 mg"
+     ],
+     "form": "tablet",
+     "release": "gastro-resistant"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "pantoprazole 40 mg"
+    ],
+    "form": "tablet",
+    "release": "gastro-resistant"
+   }
+  },
+  {
+   "label": "Pantop 40",
+   "doctor": null,
+   "generic": {
+    "label": "Pantoprazole Gastro Resistant Tablets IP 40 mg",
+    "mrp": 12.47,
+    "pack_size": 10,
+    "drug_code": "212",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "pantoprazole 40 mg"
+     ],
+     "form": "tablet",
+     "release": "gastro-resistant"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "pantoprazole 40 mg"
+    ],
+    "form": "tablet",
+    "release": "gastro-resistant"
+   }
+  },
+  {
+   "label": "Roseday 10",
+   "doctor": null,
+   "generic": {
+    "label": "Rosuvastatin Tablets IP 10mg",
+    "mrp": 19.28,
+    "pack_size": 15,
+    "drug_code": "759",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Rosulip 10",
+   "doctor": null,
+   "generic": {
+    "label": "Rosuvastatin Tablets IP 10mg",
+    "mrp": 19.28,
+    "pack_size": 15,
+    "drug_code": "759",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Rosulip 20",
+   "doctor": null,
+   "generic": {
+    "label": "Rosuvastatin Tablets IP 20 mg",
+    "mrp": 29.49,
+    "pack_size": 10,
+    "drug_code": "418",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 20 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 20 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Rosuvas 5",
+   "doctor": null,
+   "generic": {
+    "label": "Rosuvastatin Tablets IP 5mg",
+    "mrp": 13.62,
+    "pack_size": 10,
+    "drug_code": "1044",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
    "label": "Rosuvas 10",
    "doctor": null,
    "generic": {
@@ -329,18 +743,18 @@ export default {
    }
   },
   {
-   "label": "Rosuvas 5",
+   "label": "Rozavel 10",
    "doctor": null,
    "generic": {
-    "label": "Rosuvastatin Tablets IP 5mg",
-    "mrp": 13.62,
-    "pack_size": 10,
-    "drug_code": "1044",
+    "label": "Rosuvastatin Tablets IP 10mg",
+    "mrp": 19.28,
+    "pack_size": 15,
+    "drug_code": "759",
     "source": "janaushadhi.gov.in",
     "as_of": "2026-12-25",
     "is": {
      "ingredients": [
-      "rosuvastatin 5 mg"
+      "rosuvastatin 10 mg"
      ],
      "form": "tablet",
      "release": "immediate"
@@ -348,7 +762,123 @@ export default {
    },
    "is": {
     "ingredients": [
-     "rosuvastatin 5 mg"
+     "rosuvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Rozavel 20",
+   "doctor": null,
+   "generic": {
+    "label": "Rosuvastatin Tablets IP 20 mg",
+    "mrp": 29.49,
+    "pack_size": 10,
+    "drug_code": "418",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "rosuvastatin 20 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "rosuvastatin 20 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Stamlo 5",
+   "doctor": null,
+   "generic": {
+    "label": "Amlodipine Tablets IP 5mg",
+    "mrp": 5.68,
+    "pack_size": 10,
+    "drug_code": "264",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Storvas 10",
+   "doctor": null,
+   "generic": {
+    "label": "Atorvastatin Tablets IP 10mg",
+    "mrp": 9.08,
+    "pack_size": 10,
+    "drug_code": "266",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "atorvastatin 10 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "atorvastatin 10 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Tazloc 40",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan Tablets IP 40mg",
+    "mrp": 12.38,
+    "pack_size": 10,
+    "drug_code": "300",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Tegrital 200",
+   "doctor": "This is a epilepsy medicine where a small change can matter. Do not switch it without your doctor.",
+   "generic": null,
+   "is": {
+    "ingredients": [
+     "carbamazepine 200 mg"
     ],
     "form": "tablet",
     "release": "immediate"
@@ -461,6 +991,168 @@ export default {
    }
   },
   {
+   "label": "Telmikind 40",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan Tablets IP 40mg",
+    "mrp": 12.38,
+    "pack_size": 10,
+    "drug_code": "300",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Telmikind AM",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan 40mg and Amlodipine 5mg Tablets IP",
+    "mrp": 24.96,
+    "pack_size": 15,
+    "drug_code": "417",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg",
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg",
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Telsartan 40",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan Tablets IP 40mg",
+    "mrp": 12.38,
+    "pack_size": 10,
+    "drug_code": "300",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Telsartan AM",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan 40mg and Amlodipine 5mg Tablets IP",
+    "mrp": 24.96,
+    "pack_size": 15,
+    "drug_code": "417",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg",
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg",
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Telvas 40",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan Tablets IP 40mg",
+    "mrp": 12.38,
+    "pack_size": 10,
+    "drug_code": "300",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
+   "label": "Telvas AM",
+   "doctor": null,
+   "generic": {
+    "label": "Telmisartan 40mg and Amlodipine 5mg Tablets IP",
+    "mrp": 24.96,
+    "pack_size": 15,
+    "drug_code": "417",
+    "source": "janaushadhi.gov.in",
+    "as_of": "2026-12-25",
+    "is": {
+     "ingredients": [
+      "amlodipine 5 mg",
+      "telmisartan 40 mg"
+     ],
+     "form": "tablet",
+     "release": "immediate"
+    }
+   },
+   "is": {
+    "ingredients": [
+     "amlodipine 5 mg",
+     "telmisartan 40 mg"
+    ],
+    "form": "tablet",
+    "release": "immediate"
+   }
+  },
+  {
    "label": "Thyronorm 50",
    "doctor": "This is a thyroid medicine where a small change can matter. Do not switch it without your doctor.",
    "generic": null,
@@ -539,7 +1231,8 @@ export default {
      "match": null,
      "near": [
       "Amlong 5",
-      "Amlong 2.5"
+      "Amlong 2.5",
+      "Amlokind 5"
      ],
      "per_day": 1.0,
      "paid": 30,
