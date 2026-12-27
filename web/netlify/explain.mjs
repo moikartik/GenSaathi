@@ -109,7 +109,7 @@ export default async (request) => {
 
     let { parts, written, asked } = await explain(checked, key, until - 16_000);  // leaves time to translate
     if (language !== "en-IN") {
-      const translated = await Promise.all(parts.map((p) => translate(p, language, key, 15, until, "classic-colloquial")));
+      const translated = await Promise.all(parts.map((p) => translate(p, language, key, 15, until)));
       // Each part must keep its own numbers, so an amount can't move to another medicine.
       const same = (a, b) => String([...new Set(numbersIn(a))].sort()) === String([...new Set(numbersIn(b))].sort());
       if (translated.some((t, i) => !t || !same(t, parts[i]))) return problem(502, "number_changed");

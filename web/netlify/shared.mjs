@@ -53,10 +53,10 @@ export async function sarvam(path, body, key, seconds, until = Infinity) {
   }
 }
 
-export async function translate(text, language, key, seconds, until, mode = "modern-colloquial") {
+export async function translate(text, language, key, seconds, until) {
   const out = await sarvam("/translate", {
     input: text, source_language_code: "en-IN", target_language_code: language,
-    model: "mayura:v1", mode, numerals_format: "international",
+    model: "mayura:v1", mode: "classic-colloquial", numerals_format: "international",
   }, key, seconds, until);
   // Mayura sometimes misspells the scheme's name in English letters.
   return (out.translated_text ?? "").replace(/\bJan A[a-z]*dhi\b/g, "Jan Aushadhi");
