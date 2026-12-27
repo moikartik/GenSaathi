@@ -7,7 +7,8 @@ const MOST_MEDICINES = 6;
 export const brands = new Map(data.brands.map((b) => [b.label, b]));
 
 export const reply = (status, body, headers = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
-export const problem = (status, code) => reply(status, { problem: code });
+// A busy service is usually free again within a minute, so the answer says when to try again.
+export const problem = (status, code) => reply(status, { problem: code }, code === "busy" ? { "Retry-After": "30" } : {});
 export const setting = (name) => (Netlify.env.get(name) ?? "").trim().replace(/^["']|["']$/g, "");
 export const sarvamKey = () => setting("SARVAM_API_KEY");
 export const photoKey = () => setting("GEMINI_API_KEY");

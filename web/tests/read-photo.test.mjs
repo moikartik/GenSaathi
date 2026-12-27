@@ -100,3 +100,11 @@ test("is offered only with a key, and each visitor has a limit", async () => {
   assert.deepEqual(await (await ready()).json(), { ready: false });
   assert.ok(config.rateLimit.windowLimit <= 3);
 });
+
+test("a busy reply says when to try again, other problems don't", async () => {
+  for (const [code, after] of [[429, "30"], [500, null]]) {
+    status = code;
+    const r = await handler(new Request("https://example.test/api/read-photo", { method: "POST", body: JPEG }));
+    assert.equal(r.headers.get("Retry-After"), after);
+  }
+});
