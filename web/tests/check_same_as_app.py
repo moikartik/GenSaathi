@@ -11,7 +11,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 app = here.parent.parent
 sys.path.insert(0, str(app))
-from gensaathi.matching import load_brands, load_catalogue  # noqa: E402
+from gensaathi.matching import load_brands, load_catalogue, resolve  # noqa: E402
 from gensaathi.sarvam import plain_summary, rupees  # noqa: E402
 from gensaathi.savings import doses_per_day, totals, work_out  # noqa: E402
 
@@ -46,8 +46,34 @@ js = (f'import data from "{site}/data.js"; import {{ workOut, totals, plainSumma
       '})));')
 got = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(cases),
                                 capture_output=True, text=True, check=True).stdout)
+
+# The names: the page's server must know, and refuse, exactly the same ones as the app.
+names = [(b.label, None) for b in brands]
+extras = ["", "Tab ", "SR ", "XR ", "H ", "AM ", "Forte "]
+strengths = [None, "", "5 mg", "10mg", "20", "40 mg", "40/5 mg", "50 mcg", "50 mg", "0.05 mg", "500 mg", "1 g", "1000 mg", "47.5 mg", "2 mg 5 mcg"]
+for _ in range(20000):
+    label = rng.choice(brands).label
+    if rng.random() < 0.3:
+        i = rng.randrange(len(label))
+        label = label[:i] + rng.choice(["", " ", "x", "0", "-", label[i] * 2]) + label[i + 1:]
+    if rng.random() < 0.3:
+        label = label.rsplit(" ", 1)[0]
+    names.append((rng.choice(extras) + rng.choice([label, label.upper(), label.lower()]), rng.choice(strengths)))
+doses = ["1-0-1", "1 - 1 - 1", "0-0-0", "1-0-1-1", "BD", "od", "Twice daily", "as needed", "", None, "1-0", "10-0-1"]
+found = [resolve(n, s, brands) for n, s in names]
+want_names = [[f and f.label for f in found], [doses_per_day(d) for d in doses]]
+js = (f'import {{ resolve, dosesPerDay }} from "{(here.parent / "netlify/names.mjs").as_uri()}"; import {{ readFileSync }} from "node:fs";'
+      'const [names, doses] = JSON.parse(readFileSync(0));'
+      'console.log(JSON.stringify([names.map(([n, s]) => resolve(n, s)?.label ?? null), doses.map(dosesPerDay)]));')
+got_names = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps([names, doses]),
+                                      capture_output=True, text=True, check=True).stdout)
+wrong = [(n, w, g) for n, w, g in zip([*names, *doses], sum(want_names, []), sum(got_names, [])) if w != g]
+for b in wrong[:3]:
+    print(b)
+print(f"{len(names)} names, {sum(map(bool, found))} known, {len(wrong)} different")
+
 bad = [(c, w, g) for c, w, g in zip(cases, want, got) if w != g]
 for b in bad[:3]:
     print(b)
 print(f"{len(cases)} cases, {len(bad)} different")
-sys.exit(bool(bad))
+sys.exit(bool(bad or wrong))

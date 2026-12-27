@@ -59,6 +59,12 @@ h1 { font-size: clamp(2.75rem, 9vw, 4.25rem); line-height: .95; font-weight: 800
 .med:has(.remove) h3 { padding-right: 5.5rem; }
 #add { background: #fff; margin-top: .75rem; padding: 1rem 1.125rem 1.125rem; border: 2px dashed var(--foil-dark); border-radius: 4px; }
 #add label { font-weight: 700; font-size: 1.1875rem; color: var(--ink); }
+#photo { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--foil-dark); }
+#photo-file { display: block; width: 100%; margin-top: .6rem; font: 400 1rem/1.4 "Anek Latin", system-ui, sans-serif; }
+#photo-file::file-selector-button { min-height: 2.75rem; margin-right: .7rem; padding: .4rem 1rem; border: 2px solid var(--blue); border-radius: 999px; background: #fff; color: var(--blue); font: 600 1rem/1.2 "Anek Latin", system-ui, sans-serif; cursor: pointer; }
+#photo-button:disabled { cursor: default; }
+#photo-result:not(:empty) { margin-top: .9rem; }
+.photo-done { font-weight: 600; }
 .columns.own .medicines { order: -1; }
 .ask { margin-top: .35rem; }
 label.field { display: block; font-size: 1rem; line-height: 1.25; color: var(--soft); }

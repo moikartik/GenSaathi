@@ -207,7 +207,8 @@ function update() {
     lines.push(result(s));
     shown.push(card);
   });
-  if (!waiting) lines.forEach((x, i) => showResult(shown[i], x));
+  // A doctor's warning shows at once. The savings wait until every medicine is checked.
+  lines.forEach((x, i) => { if (!waiting || x.status === "doctor") showResult(shown[i], x); });
   showSaving(waiting, firstWaiting, lines);
   $("words-section").hidden = waiting > 0 || !lines.length;
   $("voice-button").hidden = !totals(lines).counted;
@@ -223,9 +224,10 @@ function show() {
     ? "Copy the price and the number of tablets from the strip or the bill."
     : "Change the dose, price or pack size and the saving updates.";
   $("sample-notice").hidden = current.own;
+  $("photo-result").replaceChildren();
   const full = mine.medicines.length >= MOST_MEDICINES;
   for (const option of $("add-name").options) {
-    option.disabled = option.value === "" || full || mine.medicines.some((m) => m.name === option.value);
+    option.disabled = option.value === "" || full || mine.settings.some((s) => s.pick === option.value && s.pick !== NOT_LISTED);
   }
   $("add-name").value = "";
   $("add-note").textContent = full ? `This page takes up to ${MOST_MEDICINES} medicines at a time.` : "";
@@ -254,6 +256,60 @@ function addMedicine() {
 $("language").append(...Object.keys(data.languages).map((n) => el("option", { value: n, textContent: n })));
 $("language").value = "Hindi";
 $("language").addEventListener("change", update);
+
+// Reading a photo. It is offered only when the site has a key for it.
+const PHOTO_PROBLEMS = {
+  no_photo_key: "Photo reading isn’t set up on this site yet. Pick each name from the list instead.",
+  photo_key_refused: "OpenAI did not accept this site’s key, so photos can’t be read right now.",
+  too_large: "This photo is too large. Take it again from a little further away.",
+  not_a_photo: "Use a JPG, PNG or WebP photo.",
+  nothing_found: "No medicines were found. Try a clearer photo of a printed prescription or bill.",
+  busy: "Photo reading is busy. Try again in a minute.",
+};
+
+// Shrinks the photo here, so it uploads quickly and stays readable.
+async function shrink(file) {
+  const picture = await createImageBitmap(file);
+  const scale = Math.min(1, 2000 / Math.max(picture.width, picture.height));
+  const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+  return new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.88));
+}
+
+async function readPhoto() {
+  const file = $("photo-file").files[0], button = $("photo-button");
+  if (!file) return;
+  const tell = (text, className) => $("photo-result").replaceChildren(el("p", { className, textContent: text }));
+  button.disabled = true;
+  tell("Reading the photo. This can take up to a minute…", "hint");
+  let out;
+  try {
+    const photo = await shrink(file).catch(() => null);
+    if (!photo) out = { problem: "not_a_photo" };
+    else {
+      const r = await fetch("/api/read-photo", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: photo });
+      out = await r.json().catch(() => ({ problem: r.status === 429 ? "busy" : "failed" }));
+    }
+  } catch { out = { problem: "failed" }; }
+  button.disabled = false;
+  if (out.problem) return tell(PHOTO_PROBLEMS[out.problem] ?? FAILED, "server-problem");
+
+  let added = 0, left = out.more;
+  for (const m of out.medicines) {
+    if (m.match && mine.settings.some((s) => s.pick === m.match)) continue;
+    if (mine.medicines.length >= MOST_MEDICINES) { left++; continue; }
+    mine.medicines.push(m);
+    mine.settings.push({ pick: m.match, perDay: m.perDay ?? "", paid: "", size: "" });
+    added++;
+  }
+  $("photo-file").value = "";
+  button.disabled = true;
+  if (current === mine) show();
+  tell(`${added === 1 ? "1 medicine" : `${added} medicines`} added from the photo.${left ? ` ${left} more did not fit on this page.` : ""} Check each name and dose against the paper. Then fill in the price and the number of tablets.`, "photo-done");
+}
+$("photo-file").addEventListener("change", () => { $("photo-button").disabled = !$("photo-file").files.length; });
+$("photo-button").addEventListener("click", readPhoto);
+fetch("/api/photo-ready").then((r) => r.json()).then((x) => { $("photo").hidden = !x.ready; }).catch(() => {});
 
 $("add-name").append(el("option", { value: "", textContent: "Pick the name on the strip" }),
   ...[...byLabel.keys(), NOT_LISTED].map((n) => el("option", { value: n, textContent: n })));

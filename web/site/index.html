@@ -48,6 +48,13 @@
         <label class="field" for="add-name">Add a medicine</label>
         <div class="field"><select id="add-name"></select></div>
         <p class="hint" id="add-note" aria-live="polite"></p>
+        <div id="photo" hidden>
+          <label for="photo-file">Or read a photo</label>
+          <p class="hint">Use a printed prescription or bill. Your photo goes to OpenAI to be read, so cover the name, address and phone number first.</p>
+          <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp">
+          <button type="button" class="main" id="photo-button" disabled>Read this photo</button>
+        </div>
+        <div id="photo-result" aria-live="polite"></div>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-"""Builds site/data.js from the GenSaathi app, so the web page uses the app's own rules.
+"""Builds site/data.js and netlify/reader.js from the GenSaathi app, so the web page uses the app's own rules.
 
 Run with: python web/build.py
 
@@ -13,9 +13,10 @@ app = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(app))
 
 from gensaathi.config import APP_NAME, TAGLINE  # noqa: E402
-from gensaathi.matching import find_generic, load_brands, load_catalogue, resolve, suggestions  # noqa: E402
+from gensaathi.matching import FILLER, _split, _written_strengths, find_generic, load_brands, load_catalogue, resolve, suggestions  # noqa: E402
+from gensaathi.reader_rules import ASK, DEFAULT_MODEL, IMAGE_TYPES, INSTRUCTIONS  # noqa: E402
 from gensaathi.safety import doctor_reason  # noqa: E402
-from gensaathi.savings import DAYS, doses_per_day  # noqa: E402
+from gensaathi.savings import DAYS, TIMES, doses_per_day  # noqa: E402
 from gensaathi.sarvam import CLOSING, LANGUAGES, describe  # noqa: E402
 
 brands = load_brands(app / "data/brands.csv")
@@ -48,4 +49,14 @@ data = {"app": APP_NAME, "tagline": TAGLINE, "days": DAYS, "closing": CLOSING, "
 out = Path(__file__).resolve().parent / "site/data.js"
 out.write_text("// Made by build.py. Do not edit by hand.\nexport default "
                + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+
+# What only the photo function needs: what the reader is told, and every way each brand's strength may be written.
+reader = {"model": DEFAULT_MODEL, "types": sorted(IMAGE_TYPES), "ask": ASK, "instructions": INSTRUCTIONS,
+          "filler": sorted(FILLER), "times": TIMES,
+          "brands": [{"label": b.label, "form": b.form, "words": sorted(_split(b.label)[0]),
+                      "strengths": {u or "none": [sorted(n) for n in _written_strengths(b, u)]
+                                    for u in (None, "mcg", "mg", "g")}} for b in brands]}
+(out.parent.parent / "netlify/reader.js").write_text(
+    "// Made by build.py. Do not edit by hand.\nexport default "
+    + json.dumps(reader, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 print(f"Wrote {out.name}: {len(data['brands'])} brands, {len(data['samples'])} samples")
